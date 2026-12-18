@@ -134,98 +134,88 @@
   <!-- Toast Message Box -->
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-white text-darkbg font-extrabold text-sm px-5 py-3 rounded-2xl shadow-2xl border-2 border-darkbg hidden text-center max-w-[90vw]"></div>
 
-  <!-- Firebase SDK (Module) for Real-Time Lobby & QR Sync -->
-  <!-- ==== إعدادات Firebase: الصق بياناتك هنا (انظر README) ==== -->
-  <script>
-    window.SHABTNA_FIREBASE_CONFIG = {
-      apiKey: "PASTE_HERE",
-      authDomain: "PASTE_HERE",
-      projectId: "PASTE_HERE",
-      appId: "PASTE_HERE"
-    };
-  </script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+<script id="p2p-lib"></script>
+<script>
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'shabbatna-party-hub';
-    let db = null;
-    let auth = null;
-    let currentUser = null;
+  
+  document.getElementById('p2p-lib').src = 'https://unpkg.com' + '/peerjs@1.5.4/dist/peerjs.min.js';
+window.FB_HUB = (function () {
+const uid = 'u-' + Math.random().toString(36).slice(2, 9);
+let peer = null, roomState = null, onDataCb = null, hostConn = null;
+const guestConns = {};
+function broadcast() {
+if (onDataCb && roomState) onDataCb({ ...roomState });
+Object.values(guestConns).forEach(c => { if (c.open) c.send({ type: 'SYNC', state: roomState }); });
+}
+return {
+isReady: () => typeof Peer !== 'undefined',
+getUid: () => uid,
+createRoom: (code, gameId, gameName, hostName) => new Promise((resolve) => {
+if (peer) try { peer.destroy(); } catch (e) {}
+roomState = {
+code, gameId, gameName, hostUid: uid, hostName: hostName || 'المضيف',
+status: 'waiting', players: [{ uid, name: (hostName || 'المضيف') + ' (أنت)', isHost: true }],
+mf: null, acts: {}
+};
+peer = new Peer('shabtna-room-' + code);
+peer.on('open', () => resolve(true));
+peer.on('error', () => resolve(false));
+peer.on('connection', (conn) => {
+conn.on('data', (msg) => {
+if (!msg || !roomState) return;
+if (msg.type === 'JOIN') {
+guestConns[msg.uid] = conn;
+if (!roomState.players.some(p => p.uid === msg.uid)) {
+roomState.players.push({ uid: msg.uid, name: msg.name, isHost: false });
+}
+broadcast();
+} else if (msg.type === 'ACT') {
+roomState.acts = roomState.acts || {};
+roomState.acts[msg.key] = msg.val;
+broadcast();
+}
+});
+});
+}),
+joinRoom: (code, playerName) => new Promise((resolve) => {
+if (peer) try { peer.destroy(); } catch (e) {}
+peer = new Peer();
+peer.on('open', () => {
+hostConn = peer.connect('shabtna-room-' + code, { reliable: true });
+hostConn.on('open', () => {
+hostConn.send({ type: 'JOIN', uid, name: playerName });
+});
+hostConn.on('data', (msg) => {
+if (msg && msg.type === 'SYNC') {
+roomState = msg.state;
+if (onDataCb) onDataCb({ ...roomState });
+resolve(roomState);
+}
+});
+setTimeout(() => resolve(roomState || { hostName: 'المضيف' }), 3500);
+});
+peer.on('error', () => resolve(null));
+}),
+startRoom: async () => { if (roomState) { roomState.status = 'started'; broadcast(); } return true; },
+startMafia: async (code, mf) => { if (roomState) { roomState.status = 'started'; roomState.mf = mf; roomState.acts = {}; broadcast(); } },
+setMf: async (code, mf) => { if (roomState) { roomState.mf = mf; broadcast(); } },
+act: async (code, key, val) => {
+if (hostConn && hostConn.open) {
+hostConn.send({ type: 'ACT', key, val });
+} else if (roomState) {
+roomState.acts = roomState.acts || {};
+roomState.acts[key] = val;
+broadcast();
+}
+},
+listenRoom: (code, onData) => {
+onDataCb = onData;
+if (roomState) onData({ ...roomState });
+return () => { onDataCb = null; };
+}
+};
+})();
 
-    try {
-      const cfg = window.SHABTNA_FIREBASE_CONFIG;
-      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : (cfg && cfg.apiKey && cfg.apiKey !== 'PASTE_HERE' ? cfg : null);
-      if (firebaseConfig) {
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
-      }
-    } catch (e) {
-      console.warn('Firebase offline mode:', e);
-    }
-
-    window.FB_HUB = {
-      appId,
-      isReady: () => Boolean(db && currentUser),
-      getUid: () => currentUser?.uid || ('local-' + Math.random().toString(36).slice(2, 9)),
-      createRoom: async (code, gameId, gameName, hostName) => {
-        if (!db || !currentUser) return false;
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        await setDoc(roomRef, {
-          code, gameId, gameName,
-          hostUid: currentUser.uid,
-          hostName: hostName || 'المضيف',
-          status: 'waiting',
-          players: [{ uid: currentUser.uid, name: hostName || 'المضيف', isHost: true }],
-          createdAt: Date.now()
-        });
-        return true;
-      },
-      joinRoom: async (code, playerName) => {
-        if (!db || !currentUser) return false;
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        const snap = await getDoc(roomRef);
-        if (!snap.exists()) return null;
-        await updateDoc(roomRef, {
-          players: arrayUnion({ uid: currentUser.uid, name: playerName, isHost: false })
-        });
-        return snap.data();
-      },
-      startRoom: async (code) => {
-        if (!db || !currentUser) return false;
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        await updateDoc(roomRef, { status: 'started' });
-        return true;
-      },
-      startMafia: async (code, mf) => {
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        await updateDoc(roomRef, { status: 'started', mf, acts: {} });
-      },
-      setMf: async (code, mf) => {
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        await updateDoc(roomRef, { mf });
-      },
-      act: async (code, key, val) => {
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        await updateDoc(roomRef, { ['acts.' + key]: val });
-      },
-      listenRoom: (code, onData, onError) => {
-        if (!db || !currentUser) return () => {};
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        return onSnapshot(roomRef, (snap) => {
-          if (snap.exists()) onData(snap.data());
-        }, (err) => { if (onError) onError(err); });
-      }
-    };
-  </script>
 
   <script>
     // =========================================================================
