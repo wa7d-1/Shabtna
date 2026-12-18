@@ -1267,7 +1267,8 @@ window.FB_HUB = (function () {
             `).join('')}
           </div>
           <div class="flex gap-2">
-            <button onclick="document.querySelectorAll('#content button[onclick^=t10Reveal]').forEach(b=>{const idx=parseInt(b.getAttribute('onclick').match(/\d+/)[0]);const it=TOP10_DATA[top10State.qIndex].items[idx];b.innerHTML='<span class=\'text-xs font-black text-white\'>'+(idx+1)+'. '+it.text+' ('+it.pts+'ن)</span>';b.className='btn-pop bg-carddark border-2 border-dashed border-yellowgame rounded-2xl p-3 text-right';});" class="btn-pop bg-yellowgame text-darkbg border-2 border-white font-black px-4 py-3 rounded-2xl text-xs">👁️ كشف للمقدّم</button>
+           <button onclick="document.querySelectorAll('#content button[onclick^=t10Reveal]').forEach((b,i)=>{const it=TOP10_DATA[top10State.qIndex].items[i];b.textContent=(i+1)+'. '+it.text+' ('+it.pts+'ن)';b.className='btn-pop bg-carddark border-2 border-dashed border-yellowgame rounded-2xl p-3 text-right text-xs font-black text-white';});" class="btn-pop bg-yellowgame text-darkbg border-2 border-white font-black px-4 py-3 rounded-2xl text-xs">👁️ كشف للمقدّم</button>
+
 
             <button onclick="t10Next()" class="btn-pop flex-1 bg-tealgame text-darkbg font-black py-3 rounded-2xl border-4 border-white text-sm">جولة عشوائية جديدة 🎲</button>
           </div>
