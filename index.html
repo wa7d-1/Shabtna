@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شبتنا | ألعاب الجمعة</title>
+  <!-- PWA & Open Graph Meta Tags -->
+  <meta name="description" content="11 لعبة جماعية في لوبي واحد مع باركود ورمز غرفة" />
+  <meta name="theme-color" content="#0F0F14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شبتنا" />
+  <meta property="og:title" content="شبتنا | ألعاب الجمعة" />
+  <meta property="og:description" content="11 لعبة جماعية في لوبي واحد مع باركود ورمز غرفة" />
+  <meta property="og:type" content="website" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Arabic Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            darkbg: '#0F0F14',
+            carddark: '#1B1A22',
+            yellowgame: '#FFC93C',
+            tealgame: '#2EC4B6',
+            purplegame: '#7B61FF',
+            mafiagame: '#1E1B2E',
+            orangegame: '#FF7F3F',
+            sinjimgame: '#E63946',
+            mazadgame: '#3A86FF',
+            ekshatgame: '#E63946',
+            wazzaagame: '#F4A261',
+            eqragame: '#06D6A0',
+            pricegame: '#10B981',
+            pricedark: '#0F766E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0F0F14;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .game-card {
+      border: 4px solid #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+      cursor: pointer;
+    }
+    .game-card:active {
+      transform: translateY(4px) scale(0.985);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+    .btn-pop { transition: transform 0.12s ease, opacity 0.12s ease; }
+    .btn-pop:active { transform: scale(0.95); }
+    .screen { animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 0px; height: 0px; }
+    .tag-pill {
+      border: 1.5px solid rgba(15, 15, 20, 0.85);
+      border-radius: 9999px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .tag-pill-light {
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 9999px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="bg-darkbg text-white flex justify-center">
+  <!-- Mobile-first App Container -->
+  <div id="app" class="w-full max-w-md min-h-screen flex flex-col px-4 py-4 pb-24 relative">
+    <!-- Persistent Mini Top Bar (Hidden on Home) -->
+    <div id="topbar" class="hidden flex items-center justify-between mb-4">
+      <button onclick="goHome()" class="btn-pop flex items-center gap-1.5 bg-carddark border-2 border-white/15 px-3.5 py-2 rounded-2xl text-sm font-bold text-white/90 hover:bg-white/10">
+        <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        الرئيسية
+      </button>
+      <div id="topbar-title" class="font-extrabold text-base text-white/95"></div>
+      <button onclick="toggleSound()" id="sound-btn-top" class="btn-pop bg-carddark border-2 border-white/15 p-2 rounded-2xl text-white/90" title="الصوت"></button>
+    </div>
+
+    <!-- Main Dynamic Content -->
+    <div id="content" class="flex-1 flex flex-col"></div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-carddark/95 backdrop-blur border-t-2 border-white/10 flex items-center justify-around py-2.5 px-4 z-40">
+      <button onclick="goHome()" id="nav-home" class="btn-pop flex flex-col items-center gap-0.5 text-yellowgame font-extrabold text-xs px-5 py-1 rounded-2xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
+        </svg>
+        <span>الرئيسية</span>
+      </button>
+      <button onclick="SFX.pop(); renderLeaderboard();" id="nav-scores" class="btn-pop flex flex-col items-center gap-0.5 text-white/60 font-extrabold text-xs px-5 py-1 rounded-2xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM5 4h2v3a2 2 0 01-2-2V4zm14 0h-2v3a2 2 0 002-2V4z"/>
+        </svg>
+        <span>النتائج</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-white text-darkbg font-extrabold text-sm px-5 py-3 rounded-2xl shadow-2xl border-2 border-darkbg hidden text-center max-w-[90vw]"></div>
+
+  <!-- Firebase SDK (Module) for Real-Time Lobby & QR Sync -->
+  <!-- ==== إعدادات Firebase: الصق بياناتك هنا (انظر README) ==== -->
+  <script>
+    window.SHABTNA_FIREBASE_CONFIG = {
+      apiKey: "PASTE_HERE",
+      authDomain: "PASTE_HERE",
+      projectId: "PASTE_HERE",
+      appId: "PASTE_HERE"
+    };
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'shabbatna-party-hub';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    try {
+      const cfg = window.SHABTNA_FIREBASE_CONFIG;
+      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : (cfg && cfg.apiKey && cfg.apiKey !== 'PASTE_HERE' ? cfg : null);
+      if (firebaseConfig) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+      }
+    } catch (e) {
+      console.warn('Firebase offline mode:', e);
+    }
+
+    window.FB_HUB = {
+      appId,
+      isReady: () => Boolean(db && currentUser),
+      getUid: () => currentUser?.uid || ('local-' + Math.random().toString(36).slice(2, 9)),
+      createRoom: async (code, gameId, gameName, hostName) => {
+        if (!db || !currentUser) return false;
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        await setDoc(roomRef, {
+          code, gameId, gameName,
+          hostUid: currentUser.uid,
+          hostName: hostName || 'المضيف',
+          status: 'waiting',
+          players: [{ uid: currentUser.uid, name: hostName || 'المضيف', isHost: true }],
+          createdAt: Date.now()
+        });
+        return true;
+      },
+      joinRoom: async (code, playerName) => {
+        if (!db || !currentUser) return false;
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) return null;
+        await updateDoc(roomRef, {
+          players: arrayUnion({ uid: currentUser.uid, name: playerName, isHost: false })
+        });
+        return snap.data();
+      },
+      startRoom: async (code) => {
+        if (!db || !currentUser) return false;
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        await updateDoc(roomRef, { status: 'started' });
+        return true;
+      },
+      startMafia: async (code, mf) => {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        await updateDoc(roomRef, { status: 'started', mf, acts: {} });
+      },
+      setMf: async (code, mf) => {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        await updateDoc(roomRef, { mf });
+      },
+      act: async (code, key, val) => {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        await updateDoc(roomRef, { ['acts.' + key]: val });
+      },
+      listenRoom: (code, onData, onError) => {
+        if (!db || !currentUser) return () => {};
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        return onSnapshot(roomRef, (snap) => {
+          if (snap.exists()) onData(snap.data());
+        }, (err) => { if (onError) onError(err); });
+      }
+    };
+  </script>
+
+  <script>
+    // =========================================================================
+    // 0. SOUND EFFECTS, UTILITIES & NAVIGATION
+    // =========================================================================
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      pop: () => playTone(520, 0.08, 'triangle', 0.12),
+      click: () => playTone(380, 0.06, 'sine', 0.08),
+      reveal: () => { playTone(440, 0.1, 'triangle', 0.1); setTimeout(() => playTone(660, 0.14, 'triangle', 0.12), 70); },
+      success: () => { playTone(523, 0.1, 'triangle', 0.14); setTimeout(() => playTone(659, 0.12, 'triangle', 0.14), 80); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.14), i * 90)); },
+      buzzer: () => playTone(160, 0.28, 'sawtooth', 0.14),
+      tick: () => playTone(880, 0.04, 'square', 0.05)
+    };
+
+    function getSoundSvg(on) {
+      return on
+        ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>`
+        : `<svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>`;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const topBtn = document.getElementById('sound-btn-top');
+      const homeBtn = document.getElementById('sound-btn-home');
+      if (topBtn) topBtn.innerHTML = getSoundSvg(soundEnabled);
+      if (homeBtn) homeBtn.innerHTML = getSoundSvg(soundEnabled);
+      showToast(soundEnabled ? 'تم تشغيل الصوت' : 'تم كتم الصوت');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function setHeader(show, title = '') {
+      const bar = document.getElementById('topbar');
+      const t = document.getElementById('topbar-title');
+      const sBtn = document.getElementById('sound-btn-top');
+      if (show) bar.classList.remove('hidden'); else bar.classList.add('hidden');
+      if (t) t.textContent = title;
+      if (sBtn) sBtn.innerHTML = getSoundSvg(soundEnabled);
+    }
+
+    function updateNav(active) {
+      const h = document.getElementById('nav-home');
+      const s = document.getElementById('nav-scores');
+      if (h) h.className = `btn-pop flex flex-col items-center gap-0.5 font-extrabold text-xs px-5 py-1 rounded-2xl ${active === 'home' ? 'text-yellowgame' : 'text-white/60'}`;
+      if (s) s.className = `btn-pop flex flex-col items-center gap-0.5 font-extrabold text-xs px-5 py-1 rounded-2xl ${active === 'scores' ? 'text-yellowgame' : 'text-white/60'}`;
+    }
+
+    function stopAllTimers() {
+      clearInterval(tabooState?.timerId);
+      clearInterval(charadesState?.timerId);
+      clearInterval(mazadState?.timerId);
+      clearInterval(priceState?.timerId);
+      clearInterval(mafiaState?.timerId);
+      clearLobbyListener();
+    }
+
+    function goHome() {
+      SFX.click();
+      stopAllTimers();
+      setHeader(false, '');
+      updateNav('home');
+      renderHome();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 1. LOBBY & QR CODE SYSTEM (ALL 11 GAMES)
+    // =========================================================================
+    const GAME_META = {
+      barra:    { name: 'برا السالفة',    color: 'bg-yellowgame text-darkbg',   launch: () => startBarra() },
+      top10:    { name: 'توب 10',        color: 'bg-tealgame text-darkbg',     launch: () => startTop10() },
+      sinjim:   { name: 'سين جيم',       color: 'bg-sinjimgame text-white',    launch: () => startSinjim() },
+      mazad:    { name: 'المزاد',        color: 'bg-mazadgame text-white',     launch: () => startMazad() },
+      taboo:    { name: 'قول بس لا تقول', color: 'bg-purplegame text-white',    launch: () => startTaboo() },
+      mafia:    { name: 'المافيا',       color: 'bg-mafiagame text-white',     launch: () => startMafia() },
+      charades: { name: 'ولا كلمة',      color: 'bg-orangegame text-darkbg',   launch: () => startCharades() },
+      ekshat:   { name: 'اقشط واخسر',    color: 'bg-ekshatgame text-white',    launch: () => startEkshat() },
+      wazzaa:   { name: 'وزّع يا ذيبان',  color: 'bg-wazzaagame text-darkbg',   launch: () => startWazzaa() },
+      eqra:     { name: 'اقرأ خويك',     color: 'bg-eqragame text-darkbg',     launch: () => startEqra() },
+      price:    { name: 'السعر الصح',    color: 'bg-pricedark text-white',     launch: () => startPriceGame() }
+    };
+
+    let lobbyState = { code: null, gameId: null, isHost: false, players: [], status: 'waiting', hostName: 'المضيف', unsub: null };
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function getRoomShareUrl(code, gameId) {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?room=${encodeURIComponent(code)}&game=${encodeURIComponent(gameId)}`;
+    }
+
+    function copyTextSafe(text, msg = 'تم نسخ الرابط! أرسله للشباب 📋') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); }
+      catch (e) { showToast('تعذر النسخ التلقائي'); }
+      document.body.removeChild(ta);
+    }
+
+    function shareRoomLink(url, gameName) {
+      if (navigator.share) {
+        navigator.share({ title: `شبتنا - ${gameName}`, text: `حياك في شبتنا! انضم معي في لعبة ${gameName} 🔥`, url }).catch(() => copyTextSafe(url));
+      } else {
+        copyTextSafe(url);
+      }
+    }
+
+    function clearLobbyListener() {
+      if (lobbyState.unsub) { try { lobbyState.unsub(); } catch (e) {} lobbyState.unsub = null; }
+    }
+
+    async function openGameLobby(gameId) {
+      SFX.pop();
+      clearLobbyListener();
+      const meta = GAME_META[gameId];
+      if (!meta) return;
+      const code = generateRoomCode();
+      lobbyState = { code, gameId, isHost: true, hostName: 'المضيف', status: 'waiting', players: [{ uid: 'host', name: 'المضيف (أنت)', isHost: true }], unsub: null };
+      setHeader(true, `لوبي ${meta.name}`);
+      updateNav('game');
+      renderHostLobby();
+
+      if (window.FB_HUB && window.FB_HUB.isReady()) {
+        try {
+          await window.FB_HUB.createRoom(code, gameId, meta.name, 'المضيف');
+          lobbyState.unsub = window.FB_HUB.listenRoom(code, (data) => {
+            lobbyState.players = data.players || [];
+            lobbyState.status = data.status || 'waiting';
+            const listEl = document.getElementById('lobby-players-list');
+            const countEl = document.getElementById('lobby-players-count');
+            if (listEl && countEl) {
+              countEl.textContent = lobbyState.players.length;
+              listEl.innerHTML = lobbyState.players.map(p => `
+                <div class="flex items-center justify-between bg-darkbg border border-white/15 px-3.5 py-2 rounded-xl text-sm font-bold">
+                  <span>${p.isHost ? '👑 ' : '🎮 '}${p.name}</span>
+                  ${p.isHost ? '<span class="text-[10px] bg-yellowgame text-darkbg px-2 py-0.5 rounded-full font-black">المضيف</span>' : '<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">جاهز</span>'}
+                </div>
+              `).join('');
+            }
+          });
+        } catch (err) { console.warn('Lobby sync error:', err); }
+      }
+    }
+
+    function renderHostLobby() {
+      const meta = GAME_META[lobbyState.gameId];
+      const shareUrl = getRoomShareUrl(lobbyState.code, lobbyState.gameId);
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(shareUrl)}`;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="${meta.color} rounded-3xl p-4 border-4 border-white text-center shadow-lg">
+            <span class="inline-block bg-black/20 text-[11px] font-black px-3 py-0.5 rounded-full mb-1">لوبي أونلاين • QR Code</span>
+            <h2 class="text-2xl font-black">${meta.name}</h2>
+            <p class="text-xs font-bold opacity-90 mt-0.5">خلّ الشباب يمسحون الباركود عشان يدخلون معك في الغرفة!</p>
+          </div>
+          <div class="bg-carddark border-2 border-white/15 rounded-3xl p-5 flex flex-col items-center gap-3">
+            <div class="bg-white p-3 rounded-2xl border-4 border-darkbg shadow-xl">
+              <img src="${qrUrl}" alt="QR Code" class="w-44 h-44 object-contain rounded-lg" onerror="this.src='https://placehold.co/200x200/FFFFFF/0F0F14?text=QR+CODE'" />
+            </div>
+            <div class="text-center">
+              <div class="text-xs font-bold text-white/60">رمز الغرفة (Room Code)</div>
+              <div class="text-4xl font-black tracking-[0.25em] text-yellowgame mt-0.5">${lobbyState.code}</div>
+            </div>
+            <div class="w-full grid grid-cols-2 gap-2 mt-1">
+              <button onclick="copyTextSafe('${shareUrl}')" class="btn-pop bg-darkbg border-2 border-white/20 text-white font-black py-2.5 rounded-2xl text-xs">📋 نسخ الرابط</button>
+              <button onclick="shareRoomLink('${shareUrl}', '${meta.name}')" class="btn-pop bg-white text-darkbg font-black py-2.5 rounded-2xl text-xs">🔗 مشاركة</button>
+            </div>
+          </div>
+          <div class="bg-carddark border-2 border-white/10 rounded-3xl p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black text-white">اللاعبون في الغرفة</span>
+              <span id="lobby-players-count" class="bg-yellowgame text-darkbg text-xs font-black px-2.5 py-0.5 rounded-full">${lobbyState.players.length}</span>
+            </div>
+            <div id="lobby-players-list" class="flex flex-col gap-2">
+              ${lobbyState.players.map(p => `
+                <div class="flex items-center justify-between bg-darkbg border border-white/15 px-3.5 py-2 rounded-xl text-sm font-bold">
+                  <span>${p.isHost ? '👑 ' : '🎮 '}${p.name}</span>
+                  <span class="text-[10px] bg-yellowgame text-darkbg px-2 py-0.5 rounded-full font-black">المضيف</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <button onclick="hostStartLobbyGame()" class="btn-pop w-full bg-emerald-500 text-white font-black text-lg py-4 rounded-3xl border-4 border-white shadow-lg">ابدأ اللعبة للجميع 🚀</button>
+          <button onclick="clearLobbyListener(); GAME_META['${lobbyState.gameId}'].launch();" class="btn-pop w-full bg-carddark border-2 border-white/20 text-white/80 font-bold py-3 rounded-2xl text-xs">تخطي اللوبي / لعب مباشر على جوال واحد</button>
+        </div>
+      `;
+    }
+
+    async function hostStartLobbyGame() {
+      SFX.success();
+      if (lobbyState.gameId === 'mafia' && window.FB_HUB && window.FB_HUB.isReady()) return hostStartOnlineMafia();
+      if (window.FB_HUB && window.FB_HUB.isReady() && lobbyState.code) {
+        try { await window.FB_HUB.startRoom(lobbyState.code); } catch (e) {}
+      }
+      clearLobbyListener();
+      GAME_META[lobbyState.gameId].launch();
+    }
+
+    function renderGuestJoinScreen(code, gameId) {
+      const meta = GAME_META[gameId] || { name: 'لعبة جماعية', color: 'bg-yellowgame text-darkbg' };
+      setHeader(false, '');
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col justify-center gap-5 py-6">
+          <div class="${meta.color} rounded-3xl p-6 border-4 border-white text-center shadow-xl">
+            <div class="text-4xl mb-2">📲</div>
+            <h2 class="text-2xl font-black">انضم إلى ${meta.name}</h2>
+            <div class="mt-2 inline-block bg-black/20 px-4 py-1 rounded-full text-sm font-black tracking-widest">غرفة: ${code}</div>
+          </div>
+          <div class="bg-carddark border-2 border-white/15 rounded-3xl p-5 flex flex-col gap-3">
+            <label class="text-xs font-bold text-white/70 text-center">اكتب اسمك عشان تظهر عند المضيف والشباب:</label>
+            <input id="guest-name-input" type="text" maxlength="16" placeholder="مثال: أبو فهد" class="w-full bg-darkbg border-2 border-yellowgame rounded-2xl px-4 py-3.5 text-lg font-black text-center text-white focus:outline-none focus:ring-2 focus:ring-yellowgame"/>
+            <button onclick="guestConfirmJoin('${code}', '${gameId}')" class="btn-pop w-full bg-yellowgame text-darkbg font-black text-lg py-4 rounded-2xl border-2 border-white">انضمام للغرفة ✓</button>
+          </div>
+          <button onclick="window.location.href=window.location.pathname;" class="btn-pop text-xs font-bold text-white/50 text-center py-2">العودة للرئيسية</button>
+        </div>
+      `;
+    }
+
+    async function guestConfirmJoin(code, gameId) {
+      const inp = document.getElementById('guest-name-input');
+      const name = inp ? inp.value.trim() : '';
+      if (!name) return showToast('اكتب اسمك أولاً!');
+      SFX.pop();
+      const meta = GAME_META[gameId] || { name: 'اللعبة', color: 'bg-yellowgame text-darkbg', launch: () => renderHome() };
+      let hostName = 'المضيف';
+      if (window.FB_HUB && window.FB_HUB.isReady()) {
+        try {
+          const roomData = await window.FB_HUB.joinRoom(code, name);
+          if (roomData) hostName = roomData.hostName || 'المضيف';
+        } catch (e) {}
+      }
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col justify-center items-center text-center gap-5 py-8">
+          <div class="w-full ${meta.color} rounded-3xl p-7 border-4 border-white shadow-xl">
+            <div class="text-5xl mb-2 animate-bounce">⏳</div>
+            <h2 class="text-2xl font-black">أهلاً يا ${name}!</h2>
+            <p class="text-sm font-bold opacity-90 mt-1">أنت الآن داخل غرفة <b>${meta.name}</b></p>
+            <div class="mt-3 bg-black/20 px-4 py-1.5 rounded-full text-xs font-black">بانتظار بدء المضيف (${hostName})...</div>
+          </div>
+          <button onclick="GAME_META['${gameId}'].launch()" class="btn-pop bg-carddark border-2 border-white/20 text-white/75 font-bold px-5 py-3 rounded-2xl text-xs">دخول مباشر للعبة الآن</button>
+        </div>
+      `;
+      if (window.FB_HUB && window.FB_HUB.isReady()) {
+        lobbyState.unsub = window.FB_HUB.listenRoom(code, (data) => {
+          if (data.status === 'started') {
+            clearLobbyListener(); SFX.win(); showToast('بدأ المضيف اللعبة! يلا نلعب 🔥'); if (gameId === 'mafia' && data.mf) startOnlineMafia(code, false); else meta.launch();
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. DATA BANKS FOR ALL 11 GAMES
+    // =========================================================================
+    const BARRA_CATEGORIES = {
+      'أكلات': ['كبسة', 'شاورما', 'مندي', 'جريش', 'مطبق', 'فول وتميس', 'معصوب', 'برجر', 'بيتزا', 'ملوخية', 'ورق عنب', 'سمبوسة', 'لقيمات', 'سليق', 'بخاري', 'حنيذ', 'مرقوق', 'قرصان', 'كنافة', 'شاورما عربي', 'فلافل', 'شكشوكة', 'عريكة', 'مسخن', 'منسف', 'كشري', 'باميه', 'مكرونة بشاميل', 'سوشي', 'باستا', 'تشيز كيك', 'دونات', 'كرواسون', 'وافل', 'بانكيك', 'آيس كريم', 'فشار', 'بطاطس مقلية', 'هوت دوج', 'تاكو', 'لازانيا', 'ستيك', 'مشاوي مشكلة', 'كبدة', 'مقلقل', 'فطور صباحي', 'خبز تنور', 'تونة', 'إندومي', 'مفطح'],
+      'أماكن': ['مطار', 'استراحة', 'مستشفى', 'ملعب كورة', 'مكة المكرمة', 'بر / صحراء', 'مول تجاري', 'مدرسة', 'شاطئ البحر', 'كافيه', 'حديقة حيوان', 'مطبخ', 'مسجد', 'نادي رياضي', 'صالة ألعاب', 'محطة بنزين', 'مكتبة', 'جامعة', 'سوق شعبي', 'فندق', 'شاليه', 'مزرعة', 'ملاهي', 'سينما', 'صالون حلاقة', 'ورشة سيارات', 'مغسلة ملابس', 'صيدلية', 'بنك', 'مكتب عمل', 'حديقة عامة', 'ممشى', 'جسر', 'نفق', 'موقف سيارات', 'سطح البيت', 'حوش', 'ملحق', 'مجلس رجال', 'بقالة', 'سوبرماركت', 'مطعم بوفيه', 'سوق سمك', 'مجمع سكني', 'قصر أفراح', 'محكمة', 'مركز شرطة', 'متحف', 'برج', 'جزيرة'],
+      'سيارات': ['كامري', 'لاندكروزر', 'هايلكس', 'إلنترا', 'سوناتا', 'باترول', 'كورولا', 'أكورد', 'مرسيدس', 'لكزس', 'تاهو', 'موستنج', 'بورش', 'جيب ربع', 'شاص', 'ددسن', 'صني', 'ألتيما', 'مكسيما', 'أوريون', 'أفالون', 'أكسبيديشن', 'فورد تورس', 'تشارجر', 'تشالنجر', 'كمارو', 'كورفيت', 'بي إم دبليو', 'أودي', 'رينج روفر', 'بنتلي', 'رولز رويس', 'لامبورغيني', 'فيراري', 'مازدا 6', 'أكسنت', 'أزيرا', 'سبورتاج', 'سانتافي', 'باجيرو', 'سييرا', 'سلفرادو', 'رابتر', 'يوكن', 'إسكاليد', 'جيتور', 'تشانجان', 'هافال', 'إم جي', 'تسلا'],
+      'حيوانات': ['جمل', 'صقر', 'قطة', 'أسد', 'بطريق', 'قرد', 'حصان', 'ضب', 'ذئب', 'تمساح', 'أرنب', 'فيل', 'غزال', 'سلحفاة', 'نمر', 'فهد', 'دب', 'زرافة', 'وحيد القرن', 'فرس النهر', 'كنغر', 'كوالا', 'باندا', 'ثعلب', 'ضبع', 'نعامة', 'طاووس', 'ببغاء', 'نسر', 'بومة', 'حمامة', 'غراب', 'دجاجة', 'ديك', 'بطة', 'وزة', 'خروف', 'ماعز', 'بقرة', 'ثور', 'حمار', 'كلب', 'دلفين', 'حوت', 'قرش', 'أخطبوط', 'ضفدع', 'ثعبان', 'عقرب', 'نحلة'],
+      'ألعاب': ['بلوت', 'فيفا', 'ببجي', 'كول أوف ديوتي', 'جاكارو', 'ماينكرافت', 'فورتنايت', 'قراند', 'شطرنج', 'أونو', 'كيرم', 'فرفيرة', 'دومينو', 'روكيت ليق', 'كلاش رويال', 'كلاش أوف كلانس', 'براول ستارز', 'أمونق أس', 'فالورانت', 'أوفرواتش', 'ليغ أوف ليجندز', 'ريد ديد', 'ذا لاست أوف أس', 'إلدن رينق', 'سوبر ماريو', 'كراش', 'سونيك', 'تكن', 'مورتال كومبات', 'نيد فور سبيد', 'غران توريزمو', 'هولو نايت', 'أبيكس ليجندز', 'كونتر سترايك', 'ألعاب الطاولة', 'مونوبولي', 'ريسك', 'جينقا', 'ورق', 'كونكت 4', 'إكس أو', 'سلم وثعبان', 'بلياردو', 'بولينج', 'سهام', 'طاولة زهر', 'لودو', 'سودوكو', 'كلمات متقاطعة', 'غميضة'],
+      'ملابس': ['ثوب', 'شماغ', 'عقال', 'بشت', 'غترة', 'جاكيت', 'هودي', 'شراب', 'نعال', 'طاقية', 'بدلة رياضية', 'نظارة شمسية', 'عباية', 'جينز', 'تيشيرت', 'قميص رسمي', 'كاب', 'حزام', 'جزمة', 'ساعة يد', 'خاتم', 'فستان', 'تنورة', 'معطف', 'شال', 'قفازات', 'بيجامة', 'سروال طويل', 'فنيلة داخلية', 'شبشب', 'صندل', 'كندورة', 'دقلة', 'سديري', 'حذاء رياضي', 'بوت', 'وشاح', 'قبعة شتوية', 'نظارة طبية', 'منديل جيب', 'ربطة عنق', 'زر كم', 'سترة نجاة', 'مريلة مطبخ', 'طرحة', 'نقاب', 'قفاز ملاكمة', 'خوذة', 'معصم يد', 'بنطال رياضي'],
+      'مهن': ['طبيب', 'مهندس', 'معلم', 'طيار', 'شرطي', 'مبرمج', 'محامي', 'طباخ', 'حلاق', 'سائق', 'نجار', 'سباك', 'كهربائي', 'مصور', 'صحفي', 'مذيع', 'ممثل', 'مغني', 'رسام', 'مصمم', 'محاسب', 'مدير', 'موظف استقبال', 'ممرض', 'صيدلي', 'طبيب أسنان', 'جراح', 'رجل إطفاء', 'جندي', 'حارس أمن', 'بائع', 'تاجر', 'سمسار', 'مزارع', 'صياد', 'خياط', 'ميكانيكي', 'حداد', 'بناء', 'ساعي بريد', 'مترجم', 'باحث', 'عالم', 'رائد فضاء', 'غواص', 'مدرب رياضي', 'حكم مباراة', 'معلق رياضي', 'كاتب', 'شاعر']
+    };
+
+    const BARRA_QUESTIONS = [
+      'متى آخر مرة شفتها أو تعاملت معها؟', 'لو كنت بتشتريها اليوم، كم تدفع فيها؟',
+      'وش أكثر شيء يميزها عن غيرها؟', 'هل تستخدمها في الصيف أكثر ولا الشتاء؟',
+      'مين أكثر شخص في الجلسة يحبها؟', 'هل هي موجودة في أغلب البيوت السعودية؟',
+      'وش لونها المشهور أو الشائع؟', 'هل تعتبر غالية ولا رخيصة؟',
+      'لو بتوصفها بكلمة وحدة وش تقول؟', 'هل تقدر تعيش بدونها أسبوع كامل؟',
+      'هل تنفع تكون هدية لشخص عزيز؟', 'هل حجمها صغير ولا كبير مقارنة بالسيارة؟',
+      'هل لها صوت أو ريحة مميزة؟', 'هل تشوفها كل يوم ولا بالمناسبات؟',
+      'هل تحبها في الصباح ولا في الليل؟'
+    ];
+
+    const TOP10_DATA = [
+      { title: 'كلمات سعودية شهيرة', items: [{ text: 'أبشر', pts: 1 }, { text: 'يعطيك العافية', pts: 2 }, { text: 'كفو', pts: 3 }, { text: 'هلا والله', pts: 4 }, { text: 'ما عليه', pts: 5 }, { text: 'وش السالفة', pts: 6 }, { text: 'قريب / جاي', pts: 7 }, { text: 'فله', pts: 8 }, { text: 'تكفى', pts: 9 }, { text: 'يا بعدي', pts: 10 }] },
+      { title: 'أشياء لازم تسويها قبل السفر', items: [{ text: 'تأكد من الجواز / الهوية', pts: 1 }, { text: 'جهز الشنطة والملابس', pts: 2 }, { text: 'احجز الفندق والتذاكر', pts: 3 }, { text: 'اشحن الجوال والباور بانك', pts: 4 }, { text: 'خذ معك كاش / بطاقة', pts: 5 }, { text: 'قفل الغاز والموية والكهرب', pts: 6 }, { text: 'تأكد من موعد الرحلة', pts: 7 }, { text: 'خذ أدوية أو شواحن', pts: 8 }, { text: 'ودع أهلك', pts: 9 }, { text: 'وقف السيارة بمكان آمن', pts: 10 }] },
+      { title: 'أكثر أشياء تضيعها في السيارة', items: [{ text: 'الريموت / المفتاح الاحتياطي', pts: 1 }, { text: 'الشاحن / السلك', pts: 2 }, { text: 'النظارة الشمسية', pts: 3 }, { text: 'العطر', pts: 4 }, { text: 'الولاعة', pts: 5 }, { text: 'المناديل', pts: 6 }, { text: 'كروت البنزين أو المحفظة', pts: 7 }, { text: 'سماعة البلوتوث', pts: 8 }, { text: 'قارورة الموية', pts: 9 }, { text: 'هللات / فكة فلوس', pts: 10 }] },
+      { title: 'أشهر عطور يحبها الشباب', items: [{ text: 'ديور سوفاج', pts: 1 }, { text: 'بلو دي شانيل', pts: 2 }, { text: 'كريد أفينتوس', pts: 3 }, { text: 'عطر عود / دهن عود', pts: 4 }, { text: 'وان مليون', pts: 5 }, { text: 'أكوا دي جيو', pts: 6 }, { text: 'سترونغر ويذ يو', pts: 7 }, { text: 'إنفيكتوس', pts: 8 }, { text: 'إيف سان لوران Y', pts: 9 }, { text: 'بربري هيرو', pts: 10 }] },
+      { title: 'أكثر أسباب الخلاف في لعب البلوت', items: [{ text: 'تأخير الرمي', pts: 1 }, { text: 'إعطاء إشارات غلط', pts: 2 }, { text: 'القيد / الغلط في الحساب', pts: 3 }, { text: 'الشرء على ورق ضعيف', pts: 4 }, { text: 'التدخل في لعب الخوي', pts: 5 }, { text: 'عدم دبل الصن أو الحكم', pts: 6 }, { text: 'النسيان كم أكة نزلت', pts: 7 }, { text: 'سحب الكرت بعد ما نزل', pts: 8 }, { text: 'الصراخ والحماس الزايد', pts: 9 }, { text: 'مين يوزع الورق', pts: 10 }] },
+      { title: 'أشياء ما تصبر عنها في رمضان', items: [{ text: 'السمبوسة', pts: 1 }, { text: 'اللقيمات', pts: 2 }, { text: 'الشوربة', pts: 3 }, { text: 'التمر والقهوة', pts: 4 }, { text: 'الفيمتو', pts: 5 }, { text: 'الماء البارد', pts: 6 }, { text: 'مسلسل رمضان', pts: 7 }, { text: 'جمعة العائلة', pts: 8 }, { text: 'صلاة التراويح', pts: 9 }, { text: 'السحور المتأخر', pts: 10 }] },
+      { title: 'أكثر أكلات تسويها وأنت عزابي', items: [{ text: 'بيض مقلي', pts: 1 }, { text: 'إندومي', pts: 2 }, { text: 'تونة مع خبز', pts: 3 }, { text: 'سندويش جبن', pts: 4 }, { text: 'بطاطس مقلية مجمدة', pts: 5 }, { text: 'برجر مجمد', pts: 6 }, { text: 'فول معلب', pts: 7 }, { text: 'شوفان أو كورن فليكس', pts: 8 }, { text: 'مكرونة سادة', pts: 9 }, { text: 'طلب من المطعم أسهل شي', pts: 10 }] },
+      { title: 'أشهر لاعبين في تاريخ الدوري السعودي', items: [{ text: 'ماجد عبدالله', pts: 1 }, { text: 'سامي الجابر', pts: 2 }, { text: 'يوسف الثنيان', pts: 3 }, { text: 'محمد نور', pts: 4 }, { text: 'ياسر القحطاني', pts: 5 }, { text: 'سعيد العويران', pts: 6 }, { text: 'فؤاد أنور', pts: 7 }, { text: 'سالم الدوسري', pts: 8 }, { text: 'محمد الشلهوب', pts: 9 }, { text: 'كريستيانو رونالدو', pts: 10 }] },
+      { title: 'أكثر جمل يقولها الأب السعودي', items: [{ text: 'طف النور والمكيف', pts: 1 }, { text: 'كم الساعة الحين؟', pts: 2 }, { text: 'ذاكر وخل الجوال', pts: 3 }, { text: 'متى ترجع البيت؟', pts: 4 }, { text: 'حنا يوم كنا بعمركم', pts: 5 }, { text: 'جب معك خبز وأنت جاي', pts: 6 }, { text: 'رح نم وراك دوام', pts: 7 }, { text: 'مين مشغل السخان؟', pts: 8 }, { text: 'قفل الباب زين', pts: 9 }, { text: 'وش تبي بالعشى؟', pts: 10 }] },
+      { title: 'أشياء لازم تكون في الشنطة للبر', items: [{ text: 'دلة القهوة', pts: 1 }, { text: 'براد الشاي', pts: 2 }, { text: 'حطب', pts: 3 }, { text: 'فحم', pts: 4 }, { text: 'ولاعة', pts: 5 }, { text: 'شبك شوي', pts: 6 }, { text: 'زولية / فرشة', pts: 7 }, { text: 'كشاف قوي', pts: 8 }, { text: 'ترمس موية', pts: 9 }, { text: 'فأس / منشار صغير', pts: 10 }] },
+      { title: 'أشهر يوتيوبرز وصناع محتوى عرب', items: [{ text: 'بندريتا', pts: 1 }, { text: 'أبو فلة', pts: 2 }, { text: 'أحمد الشقيري', pts: 3 }, { text: 'الدحيح', pts: 4 }, { text: 'جو حطاب', pts: 5 }, { text: 'شفا', pts: 6 }, { text: 'مستر بيست (مترجم)', pts: 7 }, { text: 'نارين بيوتي', pts: 8 }, { text: 'أنس مروة', pts: 9 }, { text: 'إبراهيم باشا', pts: 10 }] },
+      { title: 'أشياء تنرفز في المطاعم', items: [{ text: 'تأخير الطلب', pts: 1 }, { text: 'الأكل يجيك بارد', pts: 2 }, { text: 'ينسون طلبك أو يغلطون فيه', pts: 3 }, { text: 'الإزعاج والزحمة', pts: 4 }, { text: 'سعره مبالغ فيه', pts: 5 }, { text: 'النظافة سيئة', pts: 6 }, { text: 'المكيف بارد جداً أو حار', pts: 7 }, { text: 'النادل ما يعطيك وجه', pts: 8 }, { text: 'تأخير الحساب', pts: 9 }, { text: 'ما فيه مواقف سيارات', pts: 10 }] },
+      { title: 'أشياء تسويها أول ما تقوم من النوم', items: [{ text: 'تمسك الجوال', pts: 1 }, { text: 'تشيك على الساعة', pts: 2 }, { text: 'تغسل وجهك', pts: 3 }, { text: 'تروح دورة المياه', pts: 4 }, { text: 'تشرب موية', pts: 5 }, { text: 'تشرب قهوة أو شاي', pts: 6 }, { text: 'تطفي المنبه', pts: 7 }, { text: 'تتثاءب وتتمطط', pts: 8 }, { text: 'تفطر', pts: 9 }, { text: 'ترتب السرير', pts: 10 }] },
+      { title: 'أشهر معالم سياحية في العالم', items: [{ text: 'برج إيفل (باريس)', pts: 1 }, { text: 'برج خليفة (دبي)', pts: 2 }, { text: 'الأهرامات (مصر)', pts: 3 }, { text: 'سور الصين العظيم', pts: 4 }, { text: 'تاج محل (الهند)', pts: 5 }, { text: 'تمثال الحرية (نيويورك)', pts: 6 }, { text: 'برج بيزا المائل', pts: 7 }, { text: 'بيغ بن (لندن)', pts: 8 }, { text: 'البتراء (الأردن)', pts: 9 }, { text: 'مدائن صالح (العلا)', pts: 10 }] },
+      { title: 'أكثر أعذار للهروب من العزيمة', items: [{ text: 'تعبان / مريض شوي', pts: 1 }, { text: 'عندي دوام بدري بكرة', pts: 2 }, { text: 'معزوم في مكان ثاني', pts: 3 }, { text: 'السيارة في الورشة', pts: 4 }, { text: 'عندي شغل مع الأهل', pts: 5 }, { text: 'مذاكرة / اختبار', pts: 6 }, { text: 'رايح مشوار بعيد', pts: 7 }, { text: 'أجيكم إن شاء الله وما يجي', pts: 8 }, { text: 'توني واصل من سفر', pts: 9 }, { text: 'الجو ما يساعد', pts: 10 }] },
+      { title: 'أشهر ماركات السيارات الفخمة', items: [{ text: 'رولز رويس', pts: 1 }, { text: 'بنتلي', pts: 2 }, { text: 'مرسيدس بنز', pts: 3 }, { text: 'بي إم دبليو', pts: 4 }, { text: 'فيراري', pts: 5 }, { text: 'لامبورغيني', pts: 6 }, { text: 'بورش', pts: 7 }, { text: 'رينج روفر', pts: 8 }, { text: 'لكزس', pts: 9 }, { text: 'أودي', pts: 10 }] },
+      { title: 'أشياء موجودة في جيوبنا دايم', items: [{ text: 'الجوال', pts: 1 }, { text: 'المحفظة', pts: 2 }, { text: 'مفاتيح السيارة', pts: 3 }, { text: 'مفاتيح البيت', pts: 4 }, { text: 'مناديل', pts: 5 }, { text: 'سماعات بلوتوث', pts: 6 }, { text: 'قلم', pts: 7 }, { text: 'فكة فلوس / ريال', pts: 8 }, { text: 'بطاقة الهوية / الصراف', pts: 9 }, { text: 'علك / حلاوة', pts: 10 }] },
+      { title: 'أشهر أكلات خليجية شعبية', items: [{ text: 'الكبسة (السعودية)', pts: 1 }, { text: 'المجبوس (الكويت/قطر)', pts: 2 }, { text: 'الهريس', pts: 3 }, { text: 'الجريش', pts: 4 }, { text: 'المرقوق', pts: 5 }, { text: 'اللقيمات', pts: 6 }, { text: 'الثريد', pts: 7 }, { text: 'المطبق', pts: 8 }, { text: 'العريكة', pts: 9 }, { text: 'البلاليط', pts: 10 }] },
+      { title: 'أشياء تخليك تضحك في الجلسة', items: [{ text: 'واحد يطيح أو يتعثر', pts: 1 }, { text: 'كلجة / غلط بالكلام', pts: 2 }, { text: 'قصف جبهة قوي', pts: 3 }, { text: 'نكتة سامجة بس تضحك', pts: 4 }, { text: 'مقطع فيديو شاطح', pts: 5 }, { text: 'رد فعل عفوي', pts: 6 }, { text: 'ضحكة واحد من الشباب غريبة', pts: 7 }, { text: 'مقلب في خويك', pts: 8 }, { text: 'سوالف قديمة أيام المدرسة', pts: 9 }, { text: 'تقليد شخصية مشهورة', pts: 10 }] },
+      { title: 'أشهر تطبيقات التوصيل والمشاوير في السعودية', items: [{ text: 'هنقرستيشن', pts: 1 }, { text: 'جاهز', pts: 2 }, { text: 'مرسول', pts: 3 }, { text: 'أوبر (Uber)', pts: 4 }, { text: 'كريم (Careem)', pts: 5 }, { text: 'ذا شيفز', pts: 6 }, { text: 'تويو (ToYou)', pts: 7 }, { text: 'نينجا (Ninja)', pts: 8 }, { text: 'نعناع', pts: 9 }, { text: 'بولت (Bolt)', pts: 10 }] }
+    ];
+
+    const TABOO_CARDS = [
+      { word: 'كبسة', forbidden: ['رز', 'دجاج', 'لحم', 'أكل', 'سعودية'] },
+      { word: 'شاورما', forbidden: ['ثوم', 'خبز', 'سيخ', 'دجاج', 'مطعم'] },
+      { word: 'جوال', forbidden: ['اتصال', 'شاشة', 'آيفون', 'تطبيق', 'شاحن'] },
+      { word: 'استراحة', forbidden: ['شباب', 'جمعة', 'بلوت', 'شاي', 'سهرة'] },
+      { word: 'بلوت', forbidden: ['ورق', 'صن', 'حكم', 'أكة', 'قهوة'] },
+      { word: 'بلايستيشن', forbidden: ['يد', 'فيفا', 'سوني', 'شاشة', 'ألعاب'] },
+      { word: 'سيارة', forbidden: ['كفر', 'بنزين', 'سواقة', 'دركسون', 'طريق'] },
+      { word: 'قهوة', forbidden: ['فنجان', 'دلة', 'هيل', 'سعودية', 'سهران'] },
+      { word: 'مطار', forbidden: ['طيارة', 'سفر', 'شنطة', 'بوابة', 'جواز'] },
+      { word: 'دكتور', forbidden: ['مستشفى', 'مريض', 'علاج', 'دواء', 'سماعة'] },
+      { word: 'مدرسة', forbidden: ['طالب', 'معلم', 'فصل', 'حصة', 'واجب'] },
+      { word: 'مباراة', forbidden: ['كورة', 'ملعب', 'حكم', 'هدف', 'فريق'] },
+      { word: 'ثلج', forbidden: ['بارد', 'أبيض', 'فريزر', 'موية', 'شتاء'] },
+      { word: 'صحراء', forbidden: ['رمل', 'بر', 'جمل', 'حر', 'خيمة'] },
+      { word: 'قمر', forbidden: ['ليل', 'سماء', 'بدر', 'هلال', 'شمس'] },
+      { word: 'ساعة', forbidden: ['وقت', 'يد', 'عقرب', 'دقيقة', 'منبه'] },
+      { word: 'مكيف', forbidden: ['بارد', 'هواء', 'ريموت', 'صيف', 'فريون'] },
+      { word: 'ثلاجة', forbidden: ['بارد', 'أكل', 'مطبخ', 'فريزر', 'موية'] },
+      { word: 'حلاق', forbidden: ['شعر', 'دقن', 'مقص', 'ماكينة', 'تحديد'] },
+      { word: 'مطعم', forbidden: ['أكل', 'طلب', 'منيو', 'طاولة', 'حساب'] },
+      { word: 'فلوس', forbidden: ['ريال', 'راتب', 'بنك', 'محفظة', 'شراء'] },
+      { word: 'اختبار', forbidden: ['مذاكرة', 'سؤال', 'درجة', 'رسوب', 'قاعة'] },
+      { word: 'نوم', forbidden: ['سرير', 'مخدة', 'ليل', 'حلم', 'بطانية'] },
+      { word: 'شاي', forbidden: ['أحمر', 'نعناع', 'سكر', 'بيالة', 'براد'] },
+      { word: 'بيض', forbidden: ['فطور', 'دجاجة', 'مقلي', 'مسلوق', 'صفار'] },
+      { word: 'بحر', forbidden: ['سمك', 'موج', 'مالح', 'شاطئ', 'سباحة'] },
+      { word: 'جمل', forbidden: ['ناقة', 'صحراء', 'سنام', 'سفينة', 'بعير'] },
+      { word: 'كورة', forbidden: ['قدم', 'ملعب', 'قول', 'شوت', 'دائرة'] },
+      { word: 'جدار', forbidden: ['غرفة', 'بيت', 'بوية', 'طوب', 'حائط'] },
+      { word: 'منديل', forbidden: ['ورق', 'علبة', 'تمسح', 'خشم', 'كلينكس'] },
+      { word: 'شماغ', forbidden: ['أحمر', 'رأس', 'عقال', 'ثوب', 'سعودي'] },
+      { word: 'فشار', forbidden: ['سينما', 'ذرة', 'ملح', 'فلم', 'مقرمش'] },
+      { word: 'مظلة', forbidden: ['مطر', 'شمس', 'تحمي', 'ماء', 'سماء'] },
+      { word: 'بطاقة صراف', forbidden: ['بنك', 'فلوس', 'سحب', 'رقم سري', 'مدى'] },
+      { word: 'مفتاح', forbidden: ['باب', 'قفل', 'سيارة', 'يفتح', 'حديد'] },
+      { word: 'نظارة', forbidden: ['عين', 'شمس', 'نظر', 'إطار', 'عدسة'] },
+      { word: 'عطر', forbidden: ['ريحة', 'زجاجة', 'بخاخ', 'جميل', 'دهن عود'] },
+      { word: 'شاحن', forbidden: ['بطارية', 'جوال', 'سلك', 'كهرباء', 'أبيض'] },
+      { word: 'سماعة', forbidden: ['أذن', 'صوت', 'أغاني', 'بلوتوث', 'موسيقى'] },
+      { word: 'كاميرا', forbidden: ['صورة', 'فيديو', 'عدسة', 'فلاش', 'تصوير'] },
+      { word: 'مرآة', forbidden: ['وجه', 'انعكاس', 'زجاج', 'تشوف', 'مكياج'] },
+      { word: 'ساهر', forbidden: ['سرعة', 'مخالفة', 'كاميرا', 'إشارة', 'غرامة'] },
+      { word: 'زواج', forbidden: ['عريس', 'عروس', 'فرح', 'قاعة', 'بشت'] },
+      { word: 'عيد', forbidden: ['فطر', 'أضحى', 'فرحة', 'عيدية', 'صلاة'] },
+      { word: 'طائرة', forbidden: ['سفر', 'سماء', 'مطار', 'جناح', 'طيار'] },
+      { word: 'أسد', forbidden: ['ملك', 'غابة', 'زئير', 'قوي', 'حيوان'] },
+      { word: 'بطريق', forbidden: ['ثلج', 'طائر', 'أبيض وأسود', 'برد', 'يمشي'] },
+      { word: 'صقر', forbidden: ['طير', 'صيد', 'مخلب', 'صحراء', 'عين'] },
+      { word: 'نحلة', forbidden: ['عسل', 'لسعة', 'ورد', 'تطير', 'أصفر'] },
+      { word: 'بركان', forbidden: ['نار', 'حمم', 'جبل', 'دخان', 'انفجار'] }
+    ];
+
+    const CHARADES_CATEGORIES = {
+      'أفعال ومواقف': ['يغسل أسنانه وهو نايم', 'يغير كفر سيارة في الشمس', 'يدور شاحن جواله في الظلام', 'يرد على مكالمة رسمية وهو ياكل', 'يفتح علبة مخلل صعبة', 'يحاول يصيد ذبانة', 'يسمع سالفة مملة ويجامل', 'يتوضأ والماء بارد جداً', 'يصلح دش مقطوع', 'يمثل إنه فاهم في الكورة', 'يحاول ينام والناموسة عند أذنه', 'يأكل شاورما والحشوة تطيح', 'يطيح في السوق ويسوي نفسه طبيعي', 'يدخل مجلس ويسلم على 20 شخص', 'يسوق سيارة وراعي خط يضيق عليه', 'يحط عطر ويطلع في عينه', 'يطبخ ويحرق الأكل', 'يكوي ثوب ويحرقه', 'ياكل فلفل حار ويدور موية', 'يشرب شاي حار ويحرق لسانه'],
+      'حيوانات': ['بطريق يمشي', 'قرد يقشر موزة', 'جمل يشرب موية', 'تمساح يصيد', 'كنغر يقفز', 'دجاجة تبيض', 'قطة تتكشخ', 'ضفدع', 'حصان يركض', 'فيل يرش موية', 'أسد يزأر', 'ثعبان يزحف', 'سلحفاة بطيئة', 'طاووس يتفاخر', 'نعامة تدفن راسها', 'ضب يركض بالبر', 'ببغاء يردد الكلام', 'نحلة تطير وتلسع'],
+      'أفلام': ['سبايدرمان', 'باتمان', 'الأسد الملك', 'تيتانيك', 'جوكر', 'هاري بوتر', 'توم وجيري', 'سوبرمان', 'أفاتار', 'فروزن', 'سبونج بوب', 'كونغ فو باندا', 'السرعة والغضب', 'حرب النجوم', 'علاء الدين', 'سندريلا', 'طرزان', 'جون ويك'],
+      'مسلسلات': ['طاش ما طاش', 'شباب البومب', 'باب الحارة', 'سيلفي', 'العاصوف', 'كونان', 'ون بيس', 'واي فاي', 'درب الزلق', 'ناروتو', 'بريكينق باد', 'قيم أوف ثرونز', 'لا كاسا دي بابيل', 'غشمشم', 'الكبير أوي'],
+      'أمثال': ['الوقت كالسيف', 'القرد في عين أمه غزال', 'كل تأخيرة وفيها خيرة', 'عصفور باليد خير من عشرة على الشجرة', 'الصديق وقت الضيق', 'مد رجلك على قد لحافك', 'الطيور على أشكالها تقع', 'خير الكلام ما قل ودل', 'يد وحدة ما تصفق', 'إذا فات الفوت ما ينفع الصوت', 'الحركة بركة', 'الصبر مفتاح الفرج']
+    };
+
+    const SINJIM_POOL = {
+      'السعودية': {
+        200: [{ q: 'في أي عام هجري تم توحيد المملكة العربية السعودية؟', a: 'عام 1351هـ (1932م)' }, { q: 'ما هي عاصمة المملكة العربية السعودية؟', a: 'الرياض' }],
+        400: [{ q: 'ما هي أكبر منطقة إدارية في المملكة من حيث المساحة؟', a: 'المنطقة الشرقية' }, { q: 'في أي شهر نحتفل بيوم التأسيس السعودي؟', a: 'فبراير (22 فبراير)' }],
+        600: [{ q: 'ما هي أعلى قمة جبلية في المملكة العربية السعودية؟', a: 'جبل السودة في عسير' }, { q: 'في أي منطقة تقع مدينة العلا الأثرية؟', a: 'منطقة المدينة المنورة' }],
+        800: [{ q: 'ما اسم أول بئر نفط تجاري تم اكتشافه في السعودية؟', a: 'بئر الدمام رقم 7 (بئر الخير)' }, { q: 'في أي عام تأسست الدولة السعودية الأولى؟', a: 'عام 1727م (1139هـ)' }]
+      },
+      'كرة القدم': {
+        200: [{ q: 'كم عدد لاعبي كل فريق داخل أرضية الملعب؟', a: '11 لاعباً' }, { q: 'كم مدة شوطي مباراة كرة القدم بدون وقت إضافي؟', a: '90 دقيقة' }],
+        400: [{ q: 'ما هو أكثر منتخب فاز بكأس العالم عبر التاريخ؟', a: 'البرازيل (5 مرات)' }, { q: 'ما هو أكثر نادي أوروبي فاز بدوري أبطال أوروبا؟', a: 'ريال مدريد' }],
+        600: [{ q: 'من هو اللاعب السعودي الذي سجل هدفاً تاريخياً ضد بلجيكا 1994؟', a: 'سعيد العويران' }, { q: 'أي منتخب فاز بكأس العالم 2022 في قطر؟', a: 'الأرجنتين' }],
+        800: [{ q: 'ما هو النادي الإنجليزي الذي يُلقب بـ المدفعجية؟', a: 'أرسنال (Arsenal)' }, { q: 'في أي عام أُقيمت أول بطولة لكأس العالم؟', a: 'عام 1930 في الأوروغواي' }]
+      },
+      'أفلام ومسلسلات': {
+        200: [{ q: 'ما اسم المسلسل السعودي الشهير الذي يعرض كل رمضان من بطولة فيصل العيسى؟', a: 'شباب البومب' }, { q: 'ما اسم القط والفأر الكرتوني الأشهر في العالم؟', a: 'توم وجيري' }],
+        400: [{ q: 'في فيلم الأسد الملك، ما اسم والد سيمبا؟', a: 'موفاسا' }, { q: 'من هو بطل سلسلة أفلام جون ويك؟', a: 'كيانو ريفز' }],
+        600: [{ q: 'من هم الثنائي الشهير الذي قدم مسلسل طاش ما طاش؟', a: 'ناصر القصبي وعبدالله السدحان' }, { q: 'ما اسم أستاذ الكيمياء في مسلسل Breaking Bad؟', a: 'والتر وايت (هايزنبرغ)' }],
+        800: [{ q: 'في أي عام عُرض فيلم تيتانيك الشهير؟', a: 'عام 1997' }, { q: 'ما اسم مخرج فيلم Inception و Interstellar؟', a: 'كريستوفر نولان' }]
+      },
+      'سيارات وتقنية': {
+        200: [{ q: 'ما هي الشركة اليابانية المصنعة لسيارة كامري ولاندكروزر؟', a: 'تويوتا (Toyota)' }, { q: 'ما هو اختصار نظام تشغيل هواتف آيفون؟', a: 'iOS' }],
+        400: [{ q: 'من هو مؤسس شركة أبل (Apple)؟', a: 'ستيف جوبز (مع ستيف وزنياك)' }, { q: 'ما اسم الشركة الكورية المصنعة لإلنترا وسوناتا؟', a: 'هيونداي (Hyundai)' }],
+        600: [{ q: 'ماذا يعني اختصار CPU في عالم الكمبيوتر؟', a: 'وحدة المعالجة المركزية' }, { q: 'ما هي الدولة التي تشتهر بتصنيع فيراري ولامبورغيني؟', a: 'إيطاليا' }],
+        800: [{ q: 'أي شركة سيارات ألمانية شعارها أربع حلقات متداخلة؟', a: 'أودي (Audi)' }, { q: 'في أي عام تم إطلاق أول جهاز آيفون؟', a: 'عام 2007' }]
+      },
+      'جغرافيا وعالم': {
+        200: [{ q: 'ما هي عاصمة المملكة الأردنية الهاشمية؟', a: 'عمّان' }, { q: 'ما هي عاصمة فرنسا؟', a: 'باريس' }],
+        400: [{ q: 'ما هي أكبر قارة في العالم من حيث المساحة؟', a: 'قارة آسيا' }, { q: 'ما هي عاصمة اليابان؟', a: 'طوكيو' }],
+        600: [{ q: 'ما هو أطول نهر في العالم؟', a: 'نهر النيل' }, { q: 'كم عدد دول مجلس التعاون الخليجي؟', a: '6 دول' }],
+        800: [{ q: 'ما هي أصغر دولة في العالم من حيث المساحة؟', a: 'الفاتيكان' }, { q: 'ما هو أعلى جبل في العالم؟', a: 'قمة إيفرست' }]
+      },
+      'ألغاز ومعلومات': {
+        200: [{ q: 'شيء كلما أخذت منه كبر، فما هو؟', a: 'الحفرة' }, { q: 'ما هو الحيوان الذي يُسمى بسفينة الصحراء؟', a: 'الجمل' }],
+        400: [{ q: 'كم عدد ألوان قوس قزح؟', a: '7 ألوان' }, { q: 'ما هو الشيء الذي يكتب ولا يقرأ؟', a: 'القلم' }],
+        600: [{ q: 'ما هو الكوكب الذي يُلقب بالكوكب الأحمر؟', a: 'كوكب المريخ' }, { q: 'كم عدد أسنان الإنسان البالغ؟', a: '32 سناً' }],
+        800: [{ q: 'ما هو أسرع حيوان بري في العالم؟', a: 'الفهد (الشيتا)' }, { q: 'كم عدد قلوب الأخطبوط؟', a: '3 قلوب' }]
+      }
+    };
+
+    let SINJIM_BOARD = [];
+    function generateSinjimBoard() {
+      SINJIM_BOARD = Object.keys(SINJIM_POOL).map(cat => ({
+        category: cat,
+        questions: [200, 400, 600, 800].map(pts => {
+          const list = SINJIM_POOL[cat][pts];
+          const pick = list[Math.floor(Math.random() * list.length)];
+          return { pts, q: pick.q, a: pick.a };
+        })
+      }));
+    }
+    generateSinjimBoard();
+
+    const MAZAD_PROMPTS = [
+      'اذكر دول عربية أفريقية', 'اذكر ماركات ملابس رياضية', 'اذكر أكلات مصرية أو شامية', 'اذكر مسلسلات رمضانية قديمة أو جديدة',
+      'اذكر أندية كرة قدم سعودية', 'اذكر أنواع حلويات أو شوكولاتة', 'اذكر أشياء موجودة في المطار', 'اذكر أدوات مكتبية أو مدرسية',
+      'اذكر أسماء أنبياء عليهم السلام', 'اذكر سور من القرآن الكريم', 'اذكر لغات عالمية', 'اذكر كواكب المجموعة الشمسية',
+      'اذكر عملات دول عالمية', 'اذكر جزر سياحية مشهورة', 'اذكر أنهار في العالم', 'اذكر محيطات وبحار',
+      'اذكر أشياء لونها أخضر', 'اذكر أشياء لونها أحمر', 'اذكر حيوانات مفترسة', 'اذكر حيوانات بحرية',
+      'اذكر طيور معروفة', 'اذكر خضروات', 'اذكر توابل وبهارات في المطبخ', 'اذكر أنواع جبن',
+      'اذكر مشروبات الكافيهات', 'اذكر أجهزة كهربائية في البيت', 'اذكر شركات طيران عالمية', 'اذكر تطبيقات توصيل أو مشاوير',
+      'اذكر ألعاب جوال مشهورة', 'اذكر أسماء أولاد تبدأ بحرف الميم', 'اذكر دول تبدأ بحرف الألف', 'اذكر مدن أوروبية',
+      'اذكر أندية إسبانية أو إيطالية', 'اذكر ملاعب كرة قدم شهيرة', 'اذكر أشياء تأخذها معك النادي الرياضي'
+    ];
+
+    const EKSHAT_DATA = [
+      { category: 'مدينة سعودية', answer: 'العلا', hints: ['تقع في شمال غرب المملكة العربية السعودية', 'تحيط بها جبال وتكوينات صخرية عجيبة', 'تُعد وجهة سياحية عالمية حديثة', 'يوجد فيها مبنى مرايا العاكس الشهير', 'تشتهر بصخرة الفيل ومناطقها الأثرية', 'تضم موقع مدائن صالح (الحِجر)'] },
+      { category: 'دولة', answer: 'فرنسا', hints: ['دولة أوروبية كبيرة', 'تشتهر بالموضة والعطور والأجبان', 'عملتها اليورو', 'تشتهر بالكرواسون والخبز الطويل', 'فيها متحف اللوفر الشهير', 'عاصمتها باريس وفيها برج إيفل'] },
+      { category: 'دولة', answer: 'إيطاليا', hints: ['دولة في جنوب أوروبا على شكل جزمة', 'تشتهر بأشهر الأكلات العالمية السريعة', 'عاصمتها روما', 'تضم مدينة البندقية ذات القوارب المائية', 'فيها برج بيزا المائل', 'أشهر أكلاتها البيتزا والباستا'] },
+      { category: 'دولة', answer: 'البرازيل', hints: ['أكبر دولة في قارة أمريكا الجنوبية', 'تتحدث اللغة البرتغالية', 'فيها غابات الأمازون المطيرة', 'عاصمتها برازيليا وأشهر مدنها ريو دي جانيرو', 'يشتهر شعبها بحب كرة القدم والرقص', 'أكثر منتخب فاز بكأس العالم (5 مرات)'] },
+      { category: 'دولة', answer: 'تركيا', hints: ['دولة تقع بين قارتي آسيا وأوروبا', 'تشتهر بالسياحة والمناطق الخضراء', 'عملتها الليرة', 'أشهر أكلاتها الكباب والبقلاوة والشاورما', 'عاصمتها أنقرة وأشهر مدنها إسطنبول', 'مشهورة جداً بالمسلسلات المدبلجة'] },
+      { category: 'دولة', answer: 'الهند', hints: ['دولة ضخمة في قارة آسيا', 'تضم أكثر من مليار نسمة', 'تشتهر بالبهارات والكاري والبرياني', 'فيها صناعة أفلام شهيرة تُعرف ببوليود', 'عاصمتها نيودلهي', 'فيها معلم تاج محل الشهير'] },
+      { category: 'مدينة سعودية', answer: 'جدة', hints: ['تقع في غرب المملكة على ساحل البحر الأحمر', 'تُعد البوابة البحرية والجوية للحرمين', 'تُلقب بـ عروس البحر الأحمر', 'فيها حي التاريخية (البلد)', 'فيها أطول نافورة في العالم', 'منها انطلق مطعم البيك الشهير'] },
+      { category: 'مدينة سعودية', answer: 'الرياض', hints: ['تقع في قلب المملكة العربية السعودية', 'أكبر مدينة سعودية من حيث السكان', 'تُقام فيها فعاليات ومواسم ترفيهية ضخمة', 'فيها حي السفارات والدرعية', 'عاصمة المملكة', 'فيها برج المملكة وبرج الفيصلية'] },
+      { category: 'أكلة عربية', answer: 'الشاورما', hints: ['أكلة سريعة مشهورة جداً في الشرق الأوسط', 'أصلها من بلاد الشام وتركيا', 'تُطهى على سيخ عمودي دوار', 'تُلف بالخبز العربي أو الصاج أو الصامولي', 'تُقدم عادة مع البطاطس والمخلل', 'أشهر صوص معها هو الثوم'] },
+      { category: 'لاعب كرة قدم', answer: 'ليونيل ميسي', hints: ['لاعب كرة قدم من أمريكا الجنوبية', 'فاز بالكرة الذهبية 8 مرات', 'قضى معظم مسيرته في الدوري الإسباني مع برشلونة', 'يُلقب بـ البرغوث', 'حقق كأس العالم 2022 في قطر', 'أسطورة الأرجنتين ورقم 10'] },
+      { category: 'تطبيق / تقنية', answer: 'واتساب', hints: ['تطبيق مراسلة فورية تابع لشركة ميتا', 'يعتمد على رقم الجوال للتسجيل', 'شعاره أخضر وبداخله سماعة هاتف بيضاء', 'يتيح إنشاء قروبات للعائلة والاستراحة', 'يدعم المكالمات الصوتية والمرئية', 'أكثر تطبيق تواصل استخداماً في السعودية'] },
+      { category: 'لعبة فيديو', answer: 'ماينكرافت', hints: ['من أكثر ألعاب الفيديو مبيعاً في التاريخ', 'تعتمد بالكامل على البناء والبقاء والاستكشاف', 'عالمها يتكون من مكعبات (بلوكات) فقط', 'فيها شخصية ستيف والوحش الأخضر كريبر', 'لا يوجد فيها نهاية محددة بل إبداع مفتوح', 'لعبة المكعبات الشهيرة'] },
+      { category: 'سيارة', answer: 'لاندكروزر', hints: ['سيارة دفع رباعي يابانية ضخمة', 'محبوبة جداً في الخليج والبر والكشتات', 'تتميز بالاعتمادية العالية وسعر البيع المتماسك', 'تُصنعها شركة تويوتا', 'يُطلق عليها بالعامية مفخرة الأرض', 'جيب تويوتا الكبير الشهير'] },
+      { category: 'حيوان', answer: 'البطريق', hints: ['طائر ولكنه لا يستطيع الطيران', 'يستطيع السباحة والغوص بمهارة فائقة', 'يعيش في المناطق المتجمدة والقطب الجنوبي', 'يتغذى على الأسماك', 'يمشي بطريقة طريفة ومتمايلة', 'لونه أبيض وأسود'] },
+      { category: 'كوكب', answer: 'زحل', hints: ['سادس كوكب من حيث البعد عن الشمس', 'ثاني أكبر كوكب في المجموعة الشمسية', 'كوكب غازي يتكون معظمه من الهيدروجين', 'يمكن رؤيته بالتلسكوب بوضوح', 'تُحيط به حلقات جليدية وصخرية رائعة', 'صاحب الحلقات الشهيرة'] }
+    ];
+
+    const WAZZAA_DATA = [
+      { q: 'كم عدد قلوب الأخطبوط؟', choices: ['قلب واحد', 'قلبان', '3 قلوب', '4 قلوب', '5 قلوب', '6 قلوب', '7 قلوب'], correct: 2 },
+      { q: 'ما هي أكبر قارة في العالم من حيث المساحة؟', choices: ['أفريقيا', 'أوروبا', 'أمريكا الشمالية', 'أمريكا الجنوبية', 'آسيا', 'أستراليا', 'أنتاركتيكا'], correct: 4 },
+      { q: 'في أي عام تم توحيد المملكة العربية السعودية؟', choices: ['1918م', '1924م', '1927م', '1932م', '1935م', '1940م', '1945م'], correct: 3 },
+      { q: 'كم عدد لاعبي فريق كرة السلة داخل الملعب؟', choices: ['4 لاعبين', '5 لاعبين', '6 لاعبين', '7 لاعبين', '8 لاعبين', '9 لاعبين', '11 لاعباً'], correct: 1 },
+      { q: 'ما هي عاصمة أستراليا؟', choices: ['سيدني', 'ملبورن', 'كانبرا', 'بيرث', 'بريسبان', 'أديلايد', 'أوكلاند'], correct: 2 },
+      { q: 'كم عدد عظام جسم الإنسان البالغ؟', choices: ['180 عظمة', '195 عظمة', '200 عظمة', '206 عظمات', '215 عظمة', '220 عظمة', '240 عظمة'], correct: 3 },
+      { q: 'أي منتخب فاز بكأس العالم 2018 في روسيا؟', choices: ['البرازيل', 'ألمانيا', 'كرواتيا', 'فرنسا', 'إنجلترا', 'بلجيكا', 'إسبانيا'], correct: 3 },
+      { q: 'ما هي أصغر دولة في العالم؟', choices: ['موناكو', 'البحرين', 'الفاتيكان', 'سان مارينو', 'مالطا', 'سنغافورة', 'لكسمبورغ'], correct: 2 },
+      { q: 'كم عدد سور القرآن الكريم؟', choices: ['100 سورة', '110 سورة', '112 سورة', '114 سورة', '116 سورة', '118 سورة', '120 سورة'], correct: 3 },
+      { q: 'ما هي العملة الرسمية لليابان؟', choices: ['اليوان', 'الون', 'الين', 'الدولار', 'البيزو', 'الروبية', 'الفرنك'], correct: 2 },
+      { q: 'أي كوكب يُلقب بالكوكب الأحمر؟', choices: ['الزهرة', 'عطارد', 'المريخ', 'المشتري', 'زحل', 'أورانوس', 'نبتون'], correct: 2 },
+      { q: 'في أي عام أُطلق أول آيفون؟', choices: ['2004م', '2005م', '2006م', '2007م', '2008م', '2009م', '2010م'], correct: 3 },
+      { q: 'كم عدد دول مجلس التعاون الخليجي؟', choices: ['4 دول', '5 دول', '6 دول', '7 دول', '8 دول', '9 دول', '10 دول'], correct: 2 },
+      { q: 'ما هو أطول نهر في العالم؟', choices: ['دجلة', 'الفرات', 'الأمازون', 'النيل', 'المسيسيبي', 'اليانغتسي', 'الدانوب'], correct: 3 },
+      { q: 'ما هي عاصمة تركيا؟', choices: ['إسطنبول', 'أنقرة', 'طرابزون', 'أنطاليا', 'إزمير', 'بورصة', 'غازي عنتاب'], correct: 1 }
+    ];
+
+    const EQRA_DATA = [
+      { q: 'لو بتسافر الآن مجاناً، أي وجهة تختار؟', choices: ['لندن 🇬🇧', 'طوكيو 🇯🇵', 'دبي 🇦🇪', 'إسطنبول 🇹🇷', 'أبها 🇸🇦'] },
+      { q: 'لو خيروك بقوة خارقة وحدة، وش تختار؟', choices: ['الاختفاء 👻', 'الطيران 🦅', 'قراءة الأفكار 🧠', 'الانتقال الآني ⚡', 'التحكم بالزمن ⏳'] },
+      { q: 'أفضل وجبة فطور صباحية عندك؟', choices: ['فول وتميس 🫓', 'كبدة طازجة 🍳', 'شكشوكة 🥘', 'بانكيك 🥞', 'كرواسون مع قهوة 🥐'] },
+      { q: 'إذا ربحت مليون ريال اليوم، أول شي تسويه؟', choices: ['سيارة أحلامك 🚗', 'تسافر حول العالم ✈️', 'تستثمرها 📈', 'تشتري بيت 🏠', 'توزع على أهلك ❤️'] },
+      { q: 'أكثر يوم تحبه في الأسبوع؟', choices: ['الخميس 🎉', 'الجمعة 🕌', 'السبت 😴', 'الأربعاء 😊', 'كل الأيام حلوة 🌟'] },
+      { q: 'أفضل طريقة للتغلب على الطفش؟', choices: ['تطلع بالسيارة 🚗', 'تكلم خويك ☕', 'تلعب سوني / جوال 🎮', 'تنام 😴', 'تتابع فيلم 🎬'] },
+      { q: 'أكثر تطبيق مستحيل تحذفه من جوالك؟', choices: ['واتساب 💬', 'سناب شات 👻', 'تيك توك 🎵', 'يوتيوب ▶️', 'إكس ✖️'] },
+      { q: 'أفضل نوع قهوة بالشتاء؟', choices: ['قهوة سعودية ☕', 'أمريكانو حار 🖤', 'لاتيه 🥛', 'هوت شوكليت 🍫', 'كرك 🍵'] },
+      { q: 'لو خيروك بأكلة تاكلها أسبوع كامل؟', choices: ['كبسة 🍗', 'شاورما 🌯', 'برجر 🍔', 'بيتزا 🍕', 'باستا 🍝'] },
+      { q: 'في جمعة الاستراحة، وش دورك عادة؟', choices: ['راعي السوالف 🎤', 'اللي يضبط الشاي ☕', 'مسؤول الطلبات 🍔', 'راعي الضحك 😂', 'الهادي المستمع 👂'] }
+    ];
+
+    const PRICE_DATA = [
+      { name: 'حليب المراعي كامل الدسم 1 لتر', price: 6.50, emoji: '🥛', cat: 'ألبان' },
+      { name: 'لبن المراعي 1.75 لتر', price: 9.50, emoji: '🥛', cat: 'ألبان' },
+      { name: 'دجاج اليوم مبرد 1000 جرام', price: 18.50, emoji: '🍗', cat: 'لحوم ودواجن' },
+      { name: 'أرز بسمتي أبو كاس 5 كيلو', price: 42.00, emoji: '🍚', cat: 'أساسيات' },
+      { name: 'سكر الأسرة 5 كيلو', price: 22.00, emoji: '🧂', cat: 'أساسيات' },
+      { name: 'زيت عافية 1.5 لتر', price: 24.50, emoji: '🛢️', cat: 'زيوت' },
+      { name: 'بيض وطنية 30 حبة', price: 21.00, emoji: '🥚', cat: 'فطور' },
+      { name: 'بسكويت ديمة ديجستف نخالة', price: 11.50, emoji: '🍪', cat: 'سناكات' },
+      { name: 'شاي ليبتون 100 كيس', price: 19.50, emoji: '🍵', cat: 'مشروبات ساخنة' },
+      { name: 'نسكافيه ريد مج 200 جرام', price: 32.00, emoji: '☕', cat: 'مشروبات ساخنة' },
+      { name: 'معجون طماطم السعودية 8 علب', price: 14.00, emoji: '🥫', cat: 'معلبات' },
+      { name: 'مكرونة قودي 450 جرام', price: 5.50, emoji: '🍝', cat: 'أساسيات' },
+      { name: 'تونة قودي خفيف 185 جرام', price: 8.50, emoji: '🐟', cat: 'معلبات' },
+      { name: 'جبن بوك كريمي 500 جرام', price: 16.50, emoji: '🧀', cat: 'أجبان' },
+      { name: 'لبنة بينار 400 جرام', price: 14.50, emoji: '🥣', cat: 'أجبان' },
+      { name: 'زبادي نادك 170 جرام', price: 2.00, emoji: '🥛', cat: 'ألبان' },
+      { name: 'مياه نوفا 24 عبوة × 330 مل', price: 14.00, emoji: '💧', cat: 'مشروبات' },
+      { name: 'بيبسي 6 علب × 320 مل', price: 15.00, emoji: '🥤', cat: 'مشروبات' },
+      { name: 'عصير ربيع برتقال 1 لتر', price: 6.50, emoji: '🍊', cat: 'عصائر' },
+      { name: 'خبز لوزين توست أبيض', price: 5.00, emoji: '🍞', cat: 'مخبوزات' },
+      { name: 'نوتيلا 350 جرام', price: 19.00, emoji: '🍫', cat: 'فطور' },
+      { name: 'شوكولاتة جالكسي سادة 40 جرام', price: 3.50, emoji: '🍫', cat: 'حلويات' },
+      { name: 'شيبس ليز بالملح 155 جرام', price: 6.50, emoji: '🥔', cat: 'سناكات' },
+      { name: 'إندومي شعيرية مقلية 5 حبات', price: 9.00, emoji: '🍜', cat: 'أساسيات' },
+      { name: 'عسل الشفاء 500 جرام', price: 36.00, emoji: '🍯', cat: 'فطور' },
+      { name: 'صابون تايد 2.5 كيلو', price: 34.00, emoji: '🧼', cat: 'منظفات' },
+      { name: 'فيري سائل جلي 600 مل', price: 13.50, emoji: '🧴', cat: 'منظفات' },
+      { name: 'مناديل فاين 10 علب', price: 29.00, emoji: '🧻', cat: 'ورقيات' },
+      { name: 'كاتشب هاينز 570 جرام', price: 14.00, emoji: '🍅', cat: 'صوصات' },
+      { name: 'قشطة التاج 155 جرام', price: 5.00, emoji: '🥫', cat: 'ألبان' }
+    ];
+
+    // =========================================================================
+    // 3. HOME SCREEN & LEADERBOARD
+    // =========================================================================
+    function renderHome() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="flex items-center justify-between pt-1 pb-1">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-yellowgame border-2 border-white flex items-center justify-center shadow-lg flex-shrink-0">
+                <span class="text-2xl">🔥</span>
+              </div>
+              <div>
+                <h1 class="text-3xl font-black tracking-tight text-white">شبتنا</h1>
+                <p class="text-xs text-white/70 font-bold mt-0.5">ألعاب الجمعة والوناسة • 11 لعبة</p>
+              </div>
+            </div>
+            <button onclick="toggleSound()" id="sound-btn-home" class="btn-pop bg-carddark border-2 border-white/15 p-3 rounded-2xl text-white">
+              ${getSoundSvg(soundEnabled)}
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-3.5">
+            <!-- 1. برا السالفة -->
+            <div onclick="openGameLobby('barra');" class="game-card bg-yellowgame text-darkbg p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">برا السالفة</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-90">الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill">3 لاعبين+</span><span class="tag-pill">تصويت</span><span class="tag-pill bg-darkbg text-yellowgame border-darkbg">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <rect x="6" y="10" width="66" height="44" rx="12" fill="#FFFFFF" stroke="#0F0F14" stroke-width="3.5"/>
+                  <polygon points="22,54 34,54 20,66" fill="#FFFFFF" stroke="#0F0F14" stroke-width="3.5" stroke-linejoin="round"/>
+                  <circle cx="26" cy="32" r="4" fill="#0F0F14"/><circle cx="39" cy="32" r="4" fill="#0F0F14"/><circle cx="52" cy="32" r="4" fill="#0F0F14"/>
+                  <rect x="60" y="34" width="40" height="32" rx="10" fill="#E63946" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="80" y="57" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900">؟</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 2. توب 10 -->
+            <div onclick="openGameLobby('top10');" class="game-card bg-tealgame text-darkbg p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">توب 10</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-90">قوائم عشوائية! 3 أخطاء لكل فريق.</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill">فريقين</span><span class="tag-pill">3 أخطاء</span><span class="tag-pill bg-darkbg text-tealgame border-darkbg">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <rect x="10" y="42" width="24" height="36" rx="6" fill="#FFFFFF" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="22" y="67" text-anchor="middle" fill="#0F0F14" font-size="18" font-weight="900">3</text>
+                  <rect x="42" y="18" width="26" height="60" rx="6" fill="#E63946" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="55" y="52" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="900">1</text>
+                  <rect x="76" y="32" width="24" height="46" rx="6" fill="#FFC93C" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="88" y="61" text-anchor="middle" fill="#0F0F14" font-size="18" font-weight="900">2</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 3. سين جيم -->
+            <div onclick="openGameLobby('sinjim');" class="game-card bg-sinjimgame text-white p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">سين جيم</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-95">6 فئات و24 سؤال مع دبل النقاط والخطف!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill-light">فريقين</span><span class="tag-pill-light">مسابقات</span><span class="tag-pill-light bg-white text-sinjimgame border-white">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <rect x="12" y="10" width="86" height="64" rx="12" fill="#0F0F14" stroke="#FFFFFF" stroke-width="3.5"/>
+                  <rect x="20" y="18" width="22" height="14" rx="4" fill="#FFC93C"/><rect x="46" y="18" width="22" height="14" rx="4" fill="#2EC4B6"/><rect x="72" y="18" width="18" height="14" rx="4" fill="#7B61FF"/>
+                  <text x="55" y="60" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">س • ج</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 4. المزاد -->
+            <div onclick="openGameLobby('mazad');" class="game-card bg-mazadgame text-white p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">المزاد</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-95">زايد على العدد وأثبتها قبل لا يخلص الوقت!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill-light">فريقين</span><span class="tag-pill-light">30 ثانية</span><span class="tag-pill-light bg-white text-mazadgame border-white">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <rect x="22" y="60" width="66" height="12" rx="6" fill="#0F0F14" stroke="#FFFFFF" stroke-width="3"/>
+                  <circle cx="55" cy="34" r="20" fill="#FFC93C" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="55" y="40" text-anchor="middle" fill="#0F0F14" font-size="16" font-weight="900">+1</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 5. قول بس لا تقول -->
+            <div onclick="openGameLobby('taboo');" class="game-card bg-purplegame text-white p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">قول بس لا تقول</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-95">وصّف الكلمة لفريقك بدون الكلمات الممنوعة!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill-light">فريقين</span><span class="tag-pill-light">مؤقت</span><span class="tag-pill-light bg-white text-purplegame border-white">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <rect x="8" y="14" width="64" height="44" rx="12" fill="#FFFFFF" stroke="#0F0F14" stroke-width="3.5"/>
+                  <circle cx="78" cy="48" r="22" fill="#E63946" stroke="#0F0F14" stroke-width="3.5"/>
+                  <rect x="66" y="44" width="24" height="8" rx="4" fill="#FFFFFF"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 6. المافيا -->
+            <div onclick="openGameLobby('mafia');" class="game-card bg-mafiagame text-white p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">المافيا</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-90">الليل يمر بالجولات، والنقاش بصوت عالي. مين القاتل؟</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill-light">5 لاعبين+</span><span class="tag-pill-light">أدوار سرية</span><span class="tag-pill-light bg-white text-mafiagame border-white">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <ellipse cx="50" cy="60" rx="38" ry="11" fill="#E63946" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <path d="M24,58 L30,28 C33,18 67,18 70,28 L76,58 Z" fill="#0F0F14" stroke="#FFFFFF" stroke-width="2.5"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 7. ولا كلمة -->
+            <div onclick="openGameLobby('charades');" class="game-card bg-orangegame text-darkbg p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">ولا كلمة</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-90">مثّل اللي على جوالك وفريقك يخمّن، بدون كلام!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill">فريقين</span><span class="tag-pill">تمثيل</span><span class="tag-pill bg-darkbg text-orangegame border-darkbg">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <circle cx="48" cy="44" r="28" fill="#FFFFFF" stroke="#0F0F14" stroke-width="3.5"/>
+                  <rect x="44" y="46" width="8" height="18" rx="4" fill="#FFC93C" stroke="#0F0F14" stroke-width="2.5"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 8. اقشط واخسر -->
+            <div onclick="openGameLobby('ekshat');" class="game-card bg-ekshatgame text-white p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">اقشط واخسر</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-95">6 تلميحات مقفولة، كل تلميح يخصم 10 نقاط من الـ70!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill-light">فريقين</span><span class="tag-pill-light">3 أخطاء</span><span class="tag-pill-light bg-white text-ekshatgame border-white">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <rect x="12" y="14" width="86" height="58" rx="12" fill="#FFFFFF" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="55" y="50" text-anchor="middle" fill="#0F0F14" font-size="22" font-weight="900">70</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 9. وزّع يا ذيبان -->
+            <div onclick="openGameLobby('wazzaa');" class="game-card bg-wazzaagame text-darkbg p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">وزّع يا ذيبان</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-90">معك 10 قروش، وزعها على 7 خيارات حسب ثقتك!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill">فريقين</span><span class="tag-pill">10 قروش</span><span class="tag-pill bg-darkbg text-wazzaagame border-darkbg">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <circle cx="55" cy="43" r="26" fill="#FFC93C" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="55" y="50" text-anchor="middle" fill="#0F0F14" font-size="20" font-weight="900">10</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 10. اقرأ خويك -->
+            <div onclick="openGameLobby('eqra');" class="game-card bg-eqragame text-darkbg p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">اقرأ خويك</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-90">وزّع 100% (4 أرباع) عشان تصيد اختيار خويك!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill">ثنائي / فرق</span><span class="tag-pill">25% × 4</span><span class="tag-pill bg-darkbg text-eqragame border-darkbg">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <circle cx="55" cy="43" r="28" fill="#FFFFFF" stroke="#0F0F14" stroke-width="3.5"/>
+                  <text x="55" y="49" text-anchor="middle" fill="#0F0F14" font-size="14" font-weight="900">100%</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 11. السعر الصح -->
+            <div onclick="openGameLobby('price');" class="game-card bg-pricedark text-white p-4 flex items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col justify-between flex-1 pl-3 z-10">
+                <div><h2 class="text-2xl font-black">السعر الصح</h2><p class="text-xs font-bold leading-relaxed mt-0.5 opacity-95">خمن سعر منتج من السوبرماركت بالريال خلال 20 ثانية!</p></div>
+                <div class="flex flex-wrap gap-1.5 mt-3"><span class="tag-pill-light">فريقين أو فردي</span><span class="tag-pill-light">5 جولات</span><span class="tag-pill-light bg-white text-pricedark border-white">QR لوبي</span></div>
+              </div>
+              <div class="flex-shrink-0 w-24 h-20 flex items-center justify-center">
+                <svg viewBox="0 0 110 85" class="w-full h-full drop-shadow">
+                  <rect x="25" y="18" width="60" height="44" rx="10" fill="#10B981" stroke="#FFFFFF" stroke-width="3.5"/>
+                  <text x="55" y="47" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900">ر.س</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <footer class="text-center text-xs font-bold text-white/40 pt-4 pb-2">
+            شبتنا © ألعاب الجمعة والوناسة • 2026
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderLeaderboard() {
+      setHeader(true, 'النتائج الإجمالية');
+      updateNav('scores');
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-3">
+          <div class="bg-yellowgame text-darkbg rounded-3xl p-4 border-4 border-white text-center">
+            <h2 class="text-xl font-black">🏆 لوحة نتائج شبتنا</h2>
+            <p class="text-xs font-bold opacity-85 mt-0.5">ملخص النقاط الحالية في جميع الألعاب الـ 11</p>
+          </div>
+          <div class="bg-carddark border-2 border-yellowgame/50 rounded-3xl p-3.5">
+            <h3 class="font-black text-sm text-yellowgame mb-2">برا السالفة</h3>
+            <div class="flex flex-wrap gap-2">
+              ${Object.entries(barraState.scores).map(([p, s]) => `<span class="bg-darkbg border border-white/15 px-3 py-1 rounded-xl text-xs font-bold">${p}: <b class="text-yellowgame">${s}</b></span>`).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-carddark border-2 border-tealgame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-tealgame mb-1">توب 10</h3>
+              <div class="text-xs font-bold">${top10State.team1}: <b>${top10State.score1}</b></div>
+              <div class="text-xs font-bold">${top10State.team2}: <b>${top10State.score2}</b></div>
+            </div>
+            <div class="bg-carddark border-2 border-sinjimgame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-sinjimgame mb-1">سين جيم</h3>
+              <div class="text-xs font-bold">${sinjimState.team1}: <b>${sinjimState.score1}</b></div>
+              <div class="text-xs font-bold">${sinjimState.team2}: <b>${sinjimState.score2}</b></div>
+            </div>
+            <div class="bg-carddark border-2 border-mazadgame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-mazadgame mb-1">المزاد</h3>
+              <div class="text-xs font-bold">${mazadState.team1}: <b>${mazadState.score1}</b></div>
+              <div class="text-xs font-bold">${mazadState.team2}: <b>${mazadState.score2}</b></div>
+            </div>
+            <div class="bg-carddark border-2 border-purplegame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-purplegame mb-1">قول بس لا تقول</h3>
+              <div class="text-xs font-bold">${tabooState.team1}: <b>${tabooState.score1}</b></div>
+              <div class="text-xs font-bold">${tabooState.team2}: <b>${tabooState.score2}</b></div>
+            </div>
+            <div class="bg-carddark border-2 border-orangegame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-orangegame mb-1">ولا كلمة</h3>
+              <div class="text-xs font-bold">${charadesState.team1}: <b>${charadesState.score1}</b></div>
+              <div class="text-xs font-bold">${charadesState.team2}: <b>${charadesState.score2}</b></div>
+            </div>
+            <div class="bg-carddark border-2 border-ekshatgame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-ekshatgame mb-1">اقشط واخسر</h3>
+              <div class="text-xs font-bold">${ekshatState.team1}: <b>${ekshatState.score1}</b></div>
+              <div class="text-xs font-bold">${ekshatState.team2}: <b>${ekshatState.score2}</b></div>
+            </div>
+            <div class="bg-carddark border-2 border-wazzaagame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-wazzaagame mb-1">وزّع يا ذيبان</h3>
+              <div class="text-xs font-bold">${wazzaaState.team1}: <b>${wazzaaState.score1}</b></div>
+              <div class="text-xs font-bold">${wazzaaState.team2}: <b>${wazzaaState.score2}</b></div>
+            </div>
+            <div class="bg-carddark border-2 border-eqragame/50 rounded-3xl p-3.5 text-center">
+              <h3 class="font-black text-sm text-eqragame mb-1">اقرأ خويك</h3>
+              <div class="text-xs font-bold">${eqraState.p1}: <b>${eqraState.score1}%</b></div>
+              <div class="text-xs font-bold">${eqraState.p2}: <b>${eqraState.score2}%</b></div>
+            </div>
+          </div>
+          <div class="bg-carddark border-2 border-pricegame/50 rounded-3xl p-3.5 text-center">
+            <h3 class="font-black text-sm text-pricegame mb-1">السعر الصح</h3>
+            <div class="flex justify-around text-xs font-bold">
+              <span>${priceState.team1}: <b>${priceState.total1}</b></span>
+              ${priceState.mode === 'teams' ? `<span>${priceState.team2}: <b>${priceState.total2}</b></span>` : ''}
+            </div>
+          </div>
+          <button onclick="resetAllScores()" class="btn-pop bg-red-500/20 border-2 border-red-400/50 text-red-300 font-black py-3 rounded-2xl text-sm">تصفير جميع النتائج</button>
+        </div>
+      `;
+    }
+
+    function resetAllScores() {
+      SFX.click();
+      Object.keys(barraState.scores).forEach(k => barraState.scores[k] = 0);
+      top10State.score1 = 0; top10State.score2 = 0;
+      tabooState.score1 = 0; tabooState.score2 = 0;
+      charadesState.score1 = 0; charadesState.score2 = 0;
+      sinjimState.score1 = 0; sinjimState.score2 = 0;
+      mazadState.score1 = 0; mazadState.score2 = 0;
+      ekshatState.score1 = 0; ekshatState.score2 = 0;
+      wazzaaState.score1 = 0; wazzaaState.score2 = 0;
+      eqraState.score1 = 0; eqraState.score2 = 0;
+      priceState.total1 = 0; priceState.total2 = 0;
+      showToast('تم تصفير جميع النقاط!');
+      renderLeaderboard();
+    }
+
+    // =========================================================================
+    // 4. GAME 1: برا السالفة
+    // =========================================================================
+    let barraState = {
+      players: ['أحمد', 'محمد', 'خالد', 'فهد'],
+      scores: { 'أحمد': 0, 'محمد': 0, 'خالد': 0, 'فهد': 0 },
+      category: 'أكلات',
+      secretWord: '',
+      impostor: '',
+      revealIdx: 0,
+      roleShown: false,
+      questionIdx: 0
+    };
+
+    function startBarra() { setHeader(true, 'برا السالفة'); updateNav('game'); renderBarraSetup(); }
+
+    function renderBarraSetup() {
+      const cats = Object.keys(BARRA_CATEGORIES);
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-yellowgame text-darkbg rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات برا السالفة</h2>
+            <p class="text-xs font-bold opacity-85 mt-0.5">أضف 3 لاعبين أو أكثر واختر التصنيف.</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10">
+            <div class="flex gap-2 mb-3">
+              <input id="barra-new" type="text" placeholder="اسم اللاعب..." class="flex-1 bg-darkbg border-2 border-white/15 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white"/>
+              <button onclick="barraAdd()" class="btn-pop bg-yellowgame text-darkbg font-black px-4 rounded-2xl text-sm">إضافة</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${barraState.players.map((p, i) => `<div class="flex items-center gap-2 bg-darkbg border border-white/15 px-3 py-1.5 rounded-xl text-sm font-bold">${p} <button onclick="if(barraState.players.length>3){barraState.players.splice(${i},1);renderBarraSetup();}" class="text-red-400 text-xs">✕</button></div>`).join('')}
+            </div>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 grid grid-cols-3 gap-2">
+            ${cats.map(c => `<button onclick="SFX.click();barraState.category='${c}';renderBarraSetup();" class="btn-pop py-2 rounded-2xl text-xs font-black border-2 ${barraState.category === c ? 'bg-yellowgame text-darkbg border-white' : 'bg-darkbg text-white/75 border-white/10'}">${c}</button>`).join('')}
+          </div>
+          <button onclick="barraBegin()" class="btn-pop w-full bg-yellowgame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ الجولة! 🕵️</button>
+        </div>
+      `;
+    }
+
+    function barraAdd() {
+      const n = document.getElementById('barra-new').value.trim();
+      if (!n || barraState.players.includes(n)) return;
+      barraState.players.push(n);
+      if (barraState.scores[n] === undefined) barraState.scores[n] = 0;
+      SFX.pop(); renderBarraSetup();
+    }
+
+    function barraBegin() {
+      const list = BARRA_CATEGORIES[barraState.category];
+      barraState.secretWord = list[Math.floor(Math.random() * list.length)];
+      barraState.impostor = barraState.players[Math.floor(Math.random() * barraState.players.length)];
+      barraState.revealIdx = 0;
+      barraState.roleShown = false;
+      barraState.questionIdx = Math.floor(Math.random() * BARRA_QUESTIONS.length);
+      SFX.success(); renderBarraReveal();
+    }
+
+    function renderBarraReveal() {
+      const p = barraState.players[barraState.revealIdx];
+      const isImp = p === barraState.impostor;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-6">
+          <div class="bg-white/10 px-4 py-1 rounded-full text-xs font-black">لاعب ${barraState.revealIdx + 1} من ${barraState.players.length}</div>
+          ${!barraState.roleShown ? `
+            <div class="w-full bg-carddark border-4 border-yellowgame rounded-3xl p-8">
+              <p class="text-xs font-bold text-white/60 mb-1">عطوا الجوال لـ:</p>
+              <h2 class="text-3xl font-black text-yellowgame">${p}</h2>
+            </div>
+            <button onclick="SFX.reveal();barraState.roleShown=true;renderBarraReveal();" class="btn-pop w-full bg-yellowgame text-darkbg font-black py-4 rounded-3xl border-4 border-white text-lg">اضغط لمعرفة السالفة</button>
+          ` : `
+            <div class="w-full ${isImp ? 'bg-red-600 text-white' : 'bg-yellowgame text-darkbg'} border-4 border-white rounded-3xl p-8">
+              <div class="text-xs font-black opacity-85 mb-2">${isImp ? '⚠️ انتبه!' : `التصنيف: ${barraState.category}`}</div>
+              <h2 class="text-3xl font-black">${isImp ? 'أنت برا السالفة!' : barraState.secretWord}</h2>
+            </div>
+            <button onclick="if(barraState.revealIdx<barraState.players.length-1){barraState.revealIdx++;barraState.roleShown=false;renderBarraReveal();}else{renderBarraQuestions();}" class="btn-pop w-full bg-white text-darkbg font-black py-4 rounded-3xl text-lg">إخفاء ومرر الجوال</button>
+          `}
+        </div>
+      `;
+    }
+
+    function renderBarraQuestions() {
+      const q = BARRA_QUESTIONS[barraState.questionIdx % BARRA_QUESTIONS.length];
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-yellowgame text-darkbg border-4 border-white rounded-3xl p-6 text-center">
+            <span class="bg-darkbg text-yellowgame text-xs font-black px-3 py-1 rounded-full">سؤال مقترح للنقاش</span>
+            <h2 class="text-xl font-black mt-3">${q}</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="SFX.click();barraState.questionIdx++;renderBarraQuestions();" class="btn-pop bg-carddark border-2 border-white/20 text-white font-black py-3.5 rounded-2xl text-sm">🔄 سؤال ثاني</button>
+            <button onclick="SFX.pop();renderBarraVote();" class="btn-pop bg-red-500 text-white font-black py-3.5 rounded-2xl border-2 border-white text-sm">وقت التصويت! 🗳️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBarraVote() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-red-600 text-white border-4 border-white rounded-3xl p-5 text-center">
+            <h2 class="text-2xl font-black">مين اللي برا السالفة؟</h2>
+            <p class="text-xs font-bold mt-1">اختر اللاعب اللي اتفقتوا عليه:</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${barraState.players.map(p => `<button onclick="barraCheckVote('${p}')" class="btn-pop bg-carddark border-2 border-white/15 py-4 rounded-2xl font-black text-base">${p}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function barraCheckVote(picked) {
+      const caught = picked === barraState.impostor;
+      if (caught) {
+        SFX.win();
+        barraState.players.forEach(p => { if (p !== barraState.impostor) barraState.scores[p] = (barraState.scores[p] || 0) + 1; });
+      } else {
+        SFX.buzzer();
+        barraState.scores[barraState.impostor] = (barraState.scores[barraState.impostor] || 0) + 1;
+      }
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4 text-center py-4">
+          <div class="${caught ? 'bg-emerald-600' : 'bg-red-600'} text-white border-4 border-white rounded-3xl p-6">
+            <h2 class="text-2xl font-black">${caught ? 'كفو! كشفتوه! 🎉' : 'خدعكم! 😅'}</h2>
+            <p class="font-bold mt-2">اللي برا السالفة كان: <b class="text-yellowgame">${barraState.impostor}</b></p>
+            <p class="font-bold mt-1">الكلمة السرية: <b class="text-yellowgame">${barraState.secretWord}</b></p>
+          </div>
+          <button onclick="barraBegin()" class="btn-pop w-full bg-yellowgame text-darkbg font-black py-4 rounded-3xl border-4 border-white text-lg">جولة جديدة ↻</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. GAME 2: توب 10
+    // =========================================================================
+    let top10State = { team1: 'الفريق الأول', team2: 'الفريق الثاني', score1: 0, score2: 0, turn: 1, strikes1: 0, strikes2: 0, usedIndices: [], qIndex: 0, revealed: {}, assigned: {} };
+
+    function t10PickRandom() {
+      if (top10State.usedIndices.length >= TOP10_DATA.length) top10State.usedIndices = [];
+      const avail = TOP10_DATA.map((_, i) => i).filter(i => !top10State.usedIndices.includes(i));
+      const idx = avail[Math.floor(Math.random() * avail.length)];
+      top10State.usedIndices.push(idx); top10State.qIndex = idx;
+    }
+
+    function startTop10() { setHeader(true, 'توب 10'); updateNav('game'); renderTop10Setup(); }
+    function renderTop10Setup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-tealgame text-darkbg rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات توب 10</h2>
+            <p class="text-xs font-bold opacity-85 mt-0.5">${TOP10_DATA.length} قائمة عشوائية • 3 أخطاء مستقلة لكل فريق.</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <input id="t10-t1" type="text" value="${top10State.team1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            <input id="t10-t2" type="text" value="${top10State.team2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+          </div>
+          <button onclick="t10Begin()" class="btn-pop w-full bg-tealgame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ التحدي! 🎲</button>
+        </div>
+      `;
+    }
+    function t10Begin() {
+      top10State.team1 = document.getElementById('t10-t1').value.trim() || 'الفريق الأول';
+      top10State.team2 = document.getElementById('t10-t2').value.trim() || 'الفريق الثاني';
+      top10State.score1 = 0; top10State.score2 = 0; top10State.turn = 1;
+      top10State.strikes1 = 0; top10State.strikes2 = 0; top10State.usedIndices = [];
+      t10PickRandom(); top10State.revealed = {}; top10State.assigned = {};
+      SFX.success(); renderTop10Game();
+    }
+    function t10SwitchTurn() {
+      const other = top10State.turn === 1 ? 2 : 1;
+      if ((other === 1 ? top10State.strikes1 : top10State.strikes2) < 3) top10State.turn = other;
+    }
+    function renderTop10Game() {
+      const q = TOP10_DATA[top10State.qIndex];
+      const bothOut = top10State.strikes1 >= 3 && top10State.strikes2 >= 3;
+      const allRev = Object.keys(top10State.revealed).length >= 10;
+      const activeName = top10State.turn === 1 ? top10State.team1 : top10State.team2;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div onclick="if(top10State.strikes1<3){top10State.turn=1;renderTop10Game();}" class="cursor-pointer rounded-2xl p-3 text-center border-2 ${top10State.strikes1 >= 3 ? 'bg-red-950/50 border-red-500/60 opacity-75' : top10State.turn === 1 ? 'bg-tealgame text-darkbg border-white' : 'bg-carddark text-white border-white/10'}">
+              <div class="text-xs font-extrabold truncate">${top10State.team1}</div>
+              <div class="text-2xl font-black">${top10State.score1}</div>
+              <div class="flex justify-center gap-1 mt-1">${[0,1,2].map(i => `<span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${i < top10State.strikes1 ? 'bg-red-500 text-white' : 'bg-darkbg/30 text-white/30'}">✕</span>`).join('')}</div>
+            </div>
+            <div onclick="if(top10State.strikes2<3){top10State.turn=2;renderTop10Game();}" class="cursor-pointer rounded-2xl p-3 text-center border-2 ${top10State.strikes2 >= 3 ? 'bg-red-950/50 border-red-500/60 opacity-75' : top10State.turn === 2 ? 'bg-yellowgame text-darkbg border-white' : 'bg-carddark text-white border-white/10'}">
+              <div class="text-xs font-extrabold truncate">${top10State.team2}</div>
+              <div class="text-2xl font-black">${top10State.score2}</div>
+              <div class="flex justify-center gap-1 mt-1">${[0,1,2].map(i => `<span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${i < top10State.strikes2 ? 'bg-red-500 text-white' : 'bg-darkbg/30 text-white/30'}">✕</span>`).join('')}</div>
+            </div>
+          </div>
+          <div class="bg-carddark border-4 border-tealgame/60 rounded-3xl p-4 text-center">
+            <div class="flex items-center justify-between text-[11px] font-black text-tealgame mb-1">
+              <span>سؤال ${top10State.usedIndices.length}/${TOP10_DATA.length}</span>
+              <button onclick="t10Skip()" class="btn-pop bg-white/10 text-white px-2.5 py-0.5 rounded-lg">🔄 تغيير السؤال</button>
+            </div>
+            <h2 class="text-lg font-black text-white">${q.title}</h2>
+          </div>
+          ${!bothOut && !allRev ? `<button onclick="t10Strike()" class="btn-pop w-full bg-red-500 text-white font-black py-2.5 rounded-2xl border-2 border-white text-sm">❌ إجابة خاطئة على (${activeName})</button>` : ''}
+          <div class="grid grid-cols-2 gap-2">
+            ${q.items.map((it, idx) => top10State.revealed[idx] ? `
+              <div class="bg-carddark border-2 ${top10State.assigned[idx] === 1 ? 'border-tealgame' : top10State.assigned[idx] === 2 ? 'border-yellowgame' : 'border-white/20'} rounded-2xl p-2.5">
+                <div class="text-[11px] font-black text-tealgame">#${idx + 1} (${it.pts}ن)</div>
+                <div class="text-sm font-black text-white">${it.text}</div>
+              </div>
+            ` : `
+              <button onclick="t10Reveal(${idx})" class="btn-pop bg-tealgame text-darkbg border-2 border-white rounded-2xl p-3 flex items-center justify-between">
+                <span class="w-6 h-6 rounded-full bg-darkbg text-white flex items-center justify-center text-xs font-black">${idx + 1}</span>
+                <span class="text-xs font-black opacity-75">إجابة</span>
+                <span class="text-xs font-black bg-darkbg/15 px-1.5 py-0.5 rounded">${it.pts}ن</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <button onclick="for(let i=0;i<10;i++)top10State.revealed[i]=true;renderTop10Game();" class="btn-pop bg-carddark border-2 border-white/20 text-white font-bold px-4 py-3 rounded-2xl text-xs">كشف الكل</button>
+            <button onclick="t10Next()" class="btn-pop flex-1 bg-tealgame text-darkbg font-black py-3 rounded-2xl border-4 border-white text-sm">جولة عشوائية جديدة 🎲</button>
+          </div>
+        </div>
+      `;
+    }
+    function t10Reveal(idx) {
+      if (top10State.revealed[idx]) return;
+      top10State.revealed[idx] = true;
+      if (!(top10State.strikes1 >= 3 && top10State.strikes2 >= 3)) {
+        const pts = TOP10_DATA[top10State.qIndex].items[idx].pts;
+        top10State.assigned[idx] = top10State.turn;
+        if (top10State.turn === 1) top10State.score1 += pts; else top10State.score2 += pts;
+        SFX.success(); t10SwitchTurn();
+      } else SFX.reveal();
+      renderTop10Game();
+    }
+    function t10Strike() {
+      SFX.buzzer();
+      if (top10State.turn === 1 && top10State.strikes1 < 3) top10State.strikes1++;
+      else if (top10State.turn === 2 && top10State.strikes2 < 3) top10State.strikes2++;
+      t10SwitchTurn(); renderTop10Game();
+    }
+    function t10Skip() { SFX.click(); t10PickRandom(); top10State.revealed = {}; top10State.assigned = {}; top10State.strikes1 = 0; top10State.strikes2 = 0; renderTop10Game(); }
+    function t10Next() { SFX.click(); t10PickRandom(); top10State.revealed = {}; top10State.assigned = {}; top10State.strikes1 = 0; top10State.strikes2 = 0; top10State.turn = top10State.turn === 1 ? 2 : 1; renderTop10Game(); }
+
+    // =========================================================================
+    // 6. GAME 3: قول بس لا تقول
+    // =========================================================================
+    let tabooState = { team1: 'الفريق الأول', team2: 'الفريق الثاني', score1: 0, score2: 0, duration: 60, totalRounds: 4, currentRound: 1, turn: 1, timeLeft: 60, timerId: null, deck: [], cardIdx: 0, roundScore: 0 };
+
+    function startTaboo() { setHeader(true, 'قول بس لا تقول'); updateNav('game'); renderTabooSetup(); }
+    function renderTabooSetup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-purplegame text-white rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات قول بس لا تقول</h2>
+            <p class="text-xs font-bold opacity-90 mt-0.5">${TABOO_CARDS.length} بطاقة مع 5 كلمات ممنوعة ومؤقت 60 ثانية.</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <input id="tab-t1" type="text" value="${tabooState.team1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            <input id="tab-t2" type="text" value="${tabooState.team2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+          </div>
+          <button onclick="tabooBegin()" class="btn-pop w-full bg-purplegame text-white font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ اللعب!</button>
+        </div>
+      `;
+    }
+    function tabooBegin() {
+      tabooState.team1 = document.getElementById('tab-t1').value.trim() || 'الفريق الأول';
+      tabooState.team2 = document.getElementById('tab-t2').value.trim() || 'الفريق الثاني';
+      tabooState.score1 = 0; tabooState.score2 = 0; tabooState.currentRound = 1; tabooState.turn = 1;
+      tabooState.deck = shuffle(TABOO_CARDS); tabooState.cardIdx = 0;
+      renderTabooReady();
+    }
+    function renderTabooReady() {
+      const teamName = tabooState.turn === 1 ? tabooState.team1 : tabooState.team2;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-6">
+          <div class="w-full bg-purplegame text-white border-4 border-white rounded-3xl p-8">
+            <span class="bg-black/25 px-3 py-1 rounded-full text-xs font-black">جولة ${tabooState.currentRound} من ${tabooState.totalRounds}</span>
+            <h2 class="text-3xl font-black mt-3">${teamName}</h2>
+          </div>
+          <button onclick="tabooStartTurn()" class="btn-pop w-full bg-white text-darkbg font-black text-xl py-4 rounded-3xl">ابدأ المؤقت (60 ث)</button>
+        </div>
+      `;
+    }
+    function tabooStartTurn() {
+      tabooState.timeLeft = 60; tabooState.roundScore = 0; SFX.success(); renderTabooPlay();
+      clearInterval(tabooState.timerId);
+      tabooState.timerId = setInterval(() => {
+        tabooState.timeLeft--;
+        const t = document.getElementById('tab-timer');
+        if (t) t.textContent = tabooState.timeLeft;
+        if (tabooState.timeLeft <= 10 && tabooState.timeLeft > 0) SFX.tick();
+        if (tabooState.timeLeft <= 0) { clearInterval(tabooState.timerId); SFX.buzzer(); tabooEndTurn(); }
+      }, 1000);
+    }
+    function renderTabooPlay() {
+      const card = tabooState.deck[tabooState.cardIdx % tabooState.deck.length];
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col justify-between gap-4">
+          <div class="flex justify-between items-center bg-carddark px-4 py-2.5 rounded-2xl border border-white/10">
+            <span class="text-xs font-black">${tabooState.turn === 1 ? tabooState.team1 : tabooState.team2}</span>
+            <span id="tab-timer" class="text-2xl font-black">${tabooState.timeLeft}</span>
+            <span class="text-xs font-black text-purplegame">النقاط: ${tabooState.roundScore}</span>
+          </div>
+          <div class="flex-1 flex flex-col rounded-3xl overflow-hidden border-4 border-white">
+            <div class="bg-purplegame text-white p-6 text-center flex-1 flex flex-col justify-center">
+              <h2 class="text-4xl font-black">${card.word}</h2>
+            </div>
+            <div class="bg-red-600 text-white p-4 flex flex-col gap-1.5 items-center">
+              <span class="text-xs font-black">🚫 ممنوع تقول:</span>
+              ${card.forbidden.map(fw => `<div class="w-full text-center bg-black/15 rounded-xl py-1 font-black">${fw}</div>`).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="SFX.buzzer(); tabooState.roundScore--; tabooState.cardIdx++; renderTabooPlay();" class="btn-pop bg-red-500 text-white font-black py-3.5 rounded-2xl border-2 border-white text-xs">ممنوع (-1)</button>
+            <button onclick="SFX.click(); tabooState.cardIdx++; renderTabooPlay();" class="btn-pop bg-gray-600 text-white font-black py-3.5 rounded-2xl text-xs">تخطي ↷</button>
+            <button onclick="SFX.success(); tabooState.roundScore++; tabooState.cardIdx++; renderTabooPlay();" class="btn-pop bg-emerald-500 text-white font-black py-3.5 rounded-2xl border-2 border-white text-xs">صح (+1)</button>
+          </div>
+        </div>
+      `;
+    }
+    function tabooEndTurn() {
+      if (tabooState.turn === 1) tabooState.score1 += tabooState.roundScore; else tabooState.score2 += tabooState.roundScore;
+      const done = tabooState.currentRound >= tabooState.totalRounds;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-6">
+          <div class="w-full bg-carddark border-4 border-purplegame rounded-3xl p-6">
+            <h2 class="text-2xl font-black">انتهى الوقت!</h2>
+            <div class="text-4xl font-black text-purplegame my-2">${tabooState.roundScore >= 0 ? '+' : ''}${tabooState.roundScore}</div>
+            <div class="flex justify-around mt-3 text-sm font-bold"><span>${tabooState.team1}: ${tabooState.score1}</span><span>${tabooState.team2}: ${tabooState.score2}</span></div>
+          </div>
+          <button onclick="${done ? 'renderTabooSetup()' : 'tabooState.currentRound++;tabooState.turn=tabooState.turn===1?2:1;renderTabooReady();'}" class="btn-pop w-full bg-purplegame text-white font-black py-4 rounded-3xl border-4 border-white">${done ? 'لعب من جديد' : 'الدور التالي ←'}</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. GAME 4: المافيا
+    // =========================================================================
+    let mafiaState = { players: ['أحمد', 'محمد', 'خالد', 'فهد', 'سعد'], mafiaCount: 1, roles: {}, alive: [], revealIndex: 0, isRoleShown: false, nightKill: null, nightSave: null, timerId: null };
+
+    function startMafia() { setHeader(true, 'المافيا'); updateNav('game'); renderMafiaSetup(); }
+    function renderMafiaSetup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-mafiagame text-white rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات المافيا</h2>
+            <p class="text-xs font-bold opacity-80 mt-0.5">5 لاعبين على الأقل (مافيا، دكتور، محقق، ومواطنون).</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10">
+            <div class="flex gap-2 mb-3">
+              <input id="mafia-new" type="text" placeholder="اسم اللاعب..." class="flex-1 bg-darkbg border-2 border-white/15 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white"/>
+              <button onclick="mafiaAdd()" class="btn-pop bg-red-500 text-white font-black px-4 rounded-2xl text-sm">إضافة</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${mafiaState.players.map((p, i) => `<div class="flex items-center gap-2 bg-darkbg border border-white/15 px-3 py-1.5 rounded-xl text-sm font-bold">${p} <button onclick="if(mafiaState.players.length>5){mafiaState.players.splice(${i},1);renderMafiaSetup();}" class="text-red-400 text-xs">✕</button></div>`).join('')}
+            </div>
+          </div>
+          <button onclick="mafiaStart()" class="btn-pop w-full bg-red-500 text-white font-black text-lg py-4 rounded-3xl border-4 border-white">توزيع الأدوار وابدأ!</button>
+        </div>
+      `;
+    }
+    function mafiaAdd() {
+      const n = document.getElementById('mafia-new').value.trim();
+      if (!n || mafiaState.players.includes(n)) return;
+      SFX.pop(); mafiaState.players.push(n); renderMafiaSetup();
+    }
+    function mafiaStart() {
+      const sh = shuffle(mafiaState.players); mafiaState.roles = {};
+      sh.forEach((p, i) => { mafiaState.roles[p] = i < mafiaState.mafiaCount ? 'مافيا' : i === mafiaState.mafiaCount ? 'دكتور' : i === mafiaState.mafiaCount + 1 ? 'محقق' : 'مواطن'; });
+      mafiaState.alive = [...mafiaState.players]; mafiaState.revealIndex = 0; mafiaState.isRoleShown = false;
+      SFX.success(); renderMafiaReveal();
+    }
+    function renderMafiaReveal() {
+      const p = mafiaState.players[mafiaState.revealIndex];
+      const r = mafiaState.roles[p];
+      const bg = r === 'مافيا' ? 'bg-red-600' : r === 'دكتور' ? 'bg-emerald-600' : r === 'محقق' ? 'bg-blue-600' : 'bg-mafiagame';
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-6">
+          <div class="bg-white/10 px-4 py-1 rounded-full text-xs font-black">لاعب ${mafiaState.revealIndex + 1} من ${mafiaState.players.length}</div>
+          ${!mafiaState.isRoleShown ? `
+            <div class="w-full bg-carddark border-4 border-white/20 rounded-3xl p-8"><h2 class="text-3xl font-black">${p}</h2></div>
+            <button onclick="SFX.reveal();mafiaState.isRoleShown=true;renderMafiaReveal();" class="btn-pop w-full bg-red-500 text-white font-black py-4 rounded-3xl border-4 border-white">اكشف دوري</button>
+          ` : `
+            <div class="w-full ${bg} text-white border-4 border-white rounded-3xl p-8"><h2 class="text-4xl font-black">${r}</h2></div>
+            <button onclick="if(mafiaState.revealIndex<mafiaState.players.length-1){mafiaState.revealIndex++;mafiaState.isRoleShown=false;renderMafiaReveal();}else{mafiaNight();}" class="btn-pop w-full bg-white text-darkbg font-black py-4 rounded-3xl">إخفاء ومرر الجوال</button>
+          `}
+        </div>
+      `;
+    }
+    function mafiaNight() {
+      mafiaState.nightKill = null; mafiaState.nightSave = null;
+      const targets = mafiaState.alive.filter(p => mafiaState.roles[p] !== 'مافيا');
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-red-600 text-white rounded-3xl p-5 border-4 border-white text-center"><h2 class="text-2xl font-black">🌙 دور المافيا</h2><p class="text-xs font-bold mt-1">اختر الضحية:</p></div>
+          <div class="grid grid-cols-2 gap-3">${targets.map(p => `<button onclick="mafiaState.nightKill='${p}';mafiaDoctor();" class="btn-pop bg-carddark border-2 border-red-400/50 py-4 rounded-2xl font-black">${p}</button>`).join('')}</div>
+        </div>
+      `;
+    }
+    function mafiaDoctor() {
+      if (!mafiaState.alive.some(p => mafiaState.roles[p] === 'دكتور')) return mafiaDetective();
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-emerald-600 text-white rounded-3xl p-5 border-4 border-white text-center"><h2 class="text-2xl font-black">🩺 دور الدكتور</h2><p class="text-xs font-bold mt-1">اختر شخصاً لحمايته:</p></div>
+          <div class="grid grid-cols-2 gap-3">${mafiaState.alive.map(p => `<button onclick="mafiaState.nightSave='${p}';mafiaDetective();" class="btn-pop bg-carddark border-2 border-emerald-400/50 py-4 rounded-2xl font-black">${p}</button>`).join('')}</div>
+        </div>
+      `;
+    }
+    function mafiaDetective() {
+      if (!mafiaState.alive.some(p => mafiaState.roles[p] === 'محقق')) return mafiaMorning();
+      const targets = mafiaState.alive.filter(p => mafiaState.roles[p] !== 'محقق');
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-blue-600 text-white rounded-3xl p-5 border-4 border-white text-center"><h2 class="text-2xl font-black">🔍 دور المحقق</h2><p class="text-xs font-bold mt-1">تحقق من لاعب:</p></div>
+          <div class="grid grid-cols-2 gap-3">${targets.map(p => `<button onclick="showToast('${p}: ' + (mafiaState.roles['${p}']==='مافيا'?'مافيا!':'بريء'));mafiaMorning();" class="btn-pop bg-carddark border-2 border-blue-400/50 py-4 rounded-2xl font-black">${p}</button>`).join('')}</div>
+        </div>
+      `;
+    }
+    function mafiaMorning() {
+      let msg = 'نجا الجميع الليلة! 🛡️';
+      if (mafiaState.nightKill && mafiaState.nightKill !== mafiaState.nightSave) {
+        mafiaState.alive = mafiaState.alive.filter(p => p !== mafiaState.nightKill);
+        msg = `تم إخراج ${mafiaState.nightKill} الليلة!`; SFX.buzzer();
+      } else SFX.success();
+      const w = mafiaWinner();
+      if (w) return renderMafiaWin(w, msg);
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-yellowgame text-darkbg rounded-3xl p-5 border-4 border-white text-center"><h2 class="text-2xl font-black">☀️ الصباح</h2><p class="font-bold mt-1">${msg}</p></div>
+          <div class="grid grid-cols-2 gap-2.5">${mafiaState.alive.map(p => `<button onclick="mafiaKick('${p}')" class="btn-pop bg-carddark border-2 border-white/15 py-3.5 rounded-2xl font-black">طرد ${p}</button>`).join('')}</div>
+          <button onclick="mafiaNight()" class="btn-pop bg-white/10 text-white font-bold py-3 rounded-2xl text-sm">تخطي الطرد</button>
+        </div>
+      `;
+    }
+    function mafiaKick(p) {
+      SFX.buzzer(); mafiaState.alive = mafiaState.alive.filter(x => x !== p);
+      showToast(`تم طرد ${p} (${mafiaState.roles[p]})`);
+      const w = mafiaWinner();
+      if (w) renderMafiaWin(w, `تم طرد ${p}`); else setTimeout(mafiaNight, 900);
+    }
+    function mafiaWinner() {
+      const m = mafiaState.alive.filter(p => mafiaState.roles[p] === 'مافيا').length;
+      if (m === 0) return 'المواطنون';
+      if (m >= mafiaState.alive.length - m) return 'المافيا';
+      return null;
+    }
+    function renderMafiaWin(w, msg) {
+      SFX.win();
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4 text-center py-6">
+          <div class="bg-emerald-600 text-white border-4 border-white rounded-3xl p-7"><h2 class="text-3xl font-black">فاز ${w}!</h2><p class="mt-2 font-bold">${msg}</p></div>
+          <button onclick="renderMafiaSetup()" class="btn-pop w-full bg-white text-darkbg font-black py-4 rounded-3xl">جولة جديدة</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. GAME 5: ولا كلمة
+    // =========================================================================
+    let charadesState = { team1: 'الفريق الأول', team2: 'الفريق الثاني', score1: 0, score2: 0, category: 'عشوائي', totalRounds: 4, currentRound: 1, turn: 1, timeLeft: 60, timerId: null, deck: [], cardIdx: 0, roundScore: 0 };
+
+    function startCharades() { setHeader(true, 'ولا كلمة'); updateNav('game'); renderCharadesSetup(); }
+    function renderCharadesSetup() {
+      const cats = ['عشوائي', ...Object.keys(CHARADES_CATEGORIES)];
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-orangegame text-darkbg rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات ولا كلمة</h2>
+            <p class="text-xs font-bold opacity-85 mt-0.5">مثّل بدون كلام وفريقك يخمن!</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 grid grid-cols-2 gap-2">
+            ${cats.map(c => `<button onclick="charadesState.category='${c}';renderCharadesSetup();" class="btn-pop py-2 rounded-2xl text-xs font-black border-2 ${charadesState.category === c ? 'bg-orangegame text-darkbg border-white' : 'bg-darkbg text-white/75 border-white/10'}">${c}</button>`).join('')}
+          </div>
+          <button onclick="charadesBegin()" class="btn-pop w-full bg-orangegame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ التمثيل!</button>
+        </div>
+      `;
+    }
+    function charadesBegin() {
+      charadesState.score1 = 0; charadesState.score2 = 0; charadesState.currentRound = 1; charadesState.turn = 1;
+      let pool = [];
+      if (charadesState.category === 'عشوائي') Object.values(CHARADES_CATEGORIES).forEach(a => pool.push(...a));
+      else pool = [...CHARADES_CATEGORIES[charadesState.category]];
+      charadesState.deck = shuffle(pool); charadesState.cardIdx = 0;
+      charadesStartTurn();
+    }
+    function charadesStartTurn() {
+      charadesState.timeLeft = 60; charadesState.roundScore = 0; SFX.success(); renderCharadesPlay();
+      clearInterval(charadesState.timerId);
+      charadesState.timerId = setInterval(() => {
+        charadesState.timeLeft--;
+        const t = document.getElementById('ch-timer');
+        if (t) t.textContent = charadesState.timeLeft;
+        if (charadesState.timeLeft <= 10 && charadesState.timeLeft > 0) SFX.tick();
+        if (charadesState.timeLeft <= 0) { clearInterval(charadesState.timerId); SFX.buzzer(); charadesEndTurn(); }
+      }, 1000);
+    }
+    function renderCharadesPlay() {
+      const word = charadesState.deck[charadesState.cardIdx % charadesState.deck.length];
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col justify-between gap-5 py-2">
+          <div class="flex justify-between items-center bg-carddark px-4 py-3 rounded-2xl border border-white/10">
+            <span class="text-xs font-black text-orangegame">${charadesState.turn === 1 ? charadesState.team1 : charadesState.team2}</span>
+            <span id="ch-timer" class="text-3xl font-black">${charadesState.timeLeft}</span>
+            <span class="text-xs font-black">صح: ${charadesState.roundScore}</span>
+          </div>
+          <div class="flex-1 bg-orangegame text-darkbg border-4 border-white rounded-3xl p-8 flex items-center justify-center text-center">
+            <h2 class="text-3xl font-black leading-snug">${word}</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="SFX.click();charadesState.cardIdx++;renderCharadesPlay();" class="btn-pop bg-carddark border-2 border-white/25 text-white font-black py-5 rounded-3xl text-lg">تخطي ↷</button>
+            <button onclick="SFX.success();charadesState.roundScore++;charadesState.cardIdx++;renderCharadesPlay();" class="btn-pop bg-emerald-500 border-4 border-white text-white font-black py-5 rounded-3xl text-lg">صح (+1)</button>
+          </div>
+        </div>
+      `;
+    }
+    function charadesEndTurn() {
+      if (charadesState.turn === 1) charadesState.score1 += charadesState.roundScore; else charadesState.score2 += charadesState.roundScore;
+      const done = charadesState.currentRound >= charadesState.totalRounds;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col items-center justify-center text-center gap-5 py-6">
+          <div class="w-full bg-carddark border-4 border-orangegame rounded-3xl p-6">
+            <h2 class="text-2xl font-black">انتهى الوقت! (+${charadesState.roundScore})</h2>
+            <div class="flex justify-around mt-4 font-bold"><span>${charadesState.team1}: ${charadesState.score1}</span><span>${charadesState.team2}: ${charadesState.score2}</span></div>
+          </div>
+          <button onclick="${done ? 'renderCharadesSetup()' : 'charadesState.currentRound++;charadesState.turn=charadesState.turn===1?2:1;charadesStartTurn();'}" class="btn-pop w-full bg-orangegame text-darkbg font-black py-4 rounded-3xl border-4 border-white">${done ? 'لعب من جديد' : 'الدور التالي ←'}</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. GAME 6: سين جيم
+    // =========================================================================
+    let sinjimState = { team1: 'الفريق الأول', team2: 'الفريق الثاني', score1: 0, score2: 0, used: {}, double1: false, double2: false, steal1: false, steal2: false, activeDouble: false, modal: null };
+
+    function startSinjim() { setHeader(true, 'سين جيم'); updateNav('game'); renderSinjimSetup(); }
+    function renderSinjimSetup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-sinjimgame text-white rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات سين جيم</h2>
+            <p class="text-xs font-bold opacity-90 mt-0.5">6 فئات × 4 مستويات (200 إلى 800 نقطة) مع دبل النقاط والخطف!</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <input id="sj-t1" type="text" value="${sinjimState.team1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            <input id="sj-t2" type="text" value="${sinjimState.team2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+          </div>
+          <button onclick="sinjimBegin()" class="btn-pop w-full bg-sinjimgame text-white font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ لوحة الأسئلة!</button>
+        </div>
+      `;
+    }
+    function sinjimBegin() {
+      sinjimState.team1 = document.getElementById('sj-t1').value.trim() || 'الفريق الأول';
+      sinjimState.team2 = document.getElementById('sj-t2').value.trim() || 'الفريق الثاني';
+      sinjimState.score1 = 0; sinjimState.score2 = 0; sinjimState.used = {};
+      sinjimState.double1 = false; sinjimState.double2 = false; sinjimState.steal1 = false; sinjimState.steal2 = false;
+      sinjimState.activeDouble = false; sinjimState.modal = null;
+      generateSinjimBoard(); SFX.success(); renderSinjimBoard();
+    }
+    function sinjimOpen(catIdx, qIdx) {
+      if (sinjimState.used[`${catIdx}-${qIdx}`]) return;
+      SFX.pop(); sinjimState.modal = { catIdx, qIdx, showAns: false }; renderSinjimBoard();
+    }
+    function sinjimAward(team, pts) {
+      const { catIdx, qIdx } = sinjimState.modal;
+      sinjimState.used[`${catIdx}-${qIdx}`] = true;
+      if (team === 1) { sinjimState.score1 += pts; SFX.win(); }
+      else if (team === 2) { sinjimState.score2 += pts; SFX.win(); }
+      else SFX.click();
+      sinjimState.activeDouble = false; sinjimState.modal = null; renderSinjimBoard();
+    }
+    function renderSinjimBoard() {
+      let modalHtml = '';
+      if (sinjimState.modal) {
+        const { catIdx, qIdx, showAns } = sinjimState.modal;
+        const cat = SINJIM_BOARD[catIdx]; const q = cat.questions[qIdx];
+        const val = sinjimState.activeDouble ? q.pts * 2 : q.pts;
+        modalHtml = `
+          <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="screen w-full max-w-md bg-carddark border-4 border-white rounded-3xl p-5 flex flex-col gap-4 text-center shadow-2xl">
+              <div class="flex items-center justify-between">
+                <span class="bg-sinjimgame text-white text-xs font-black px-3 py-1 rounded-full">${cat.category}</span>
+                <span class="bg-yellowgame text-darkbg text-sm font-black px-3 py-1 rounded-full">${val} نقطة ${sinjimState.activeDouble ? '(×2)' : ''}</span>
+              </div>
+              <h3 class="text-xl font-black text-white leading-relaxed py-2">${q.q}</h3>
+              ${!showAns ? `<button onclick="SFX.reveal();sinjimState.modal.showAns=true;renderSinjimBoard();" class="btn-pop w-full bg-white text-darkbg font-black py-3.5 rounded-2xl">إظهار الإجابة</button>` : `<div class="bg-emerald-600/25 border-2 border-emerald-400 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-300">الإجابة الصحيحة:</div><div class="text-lg font-black text-white">${q.a}</div></div>`}
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="sinjimAward(1, ${val})" class="btn-pop bg-sinjimgame text-white font-black py-3 rounded-2xl border-2 border-white text-sm">+ ${sinjimState.team1}</button>
+                <button onclick="sinjimAward(2, ${val})" class="btn-pop bg-mazadgame text-white font-black py-3 rounded-2xl border-2 border-white text-sm">+ ${sinjimState.team2}</button>
+              </div>
+              <button onclick="sinjimAward(0, 0)" class="btn-pop bg-darkbg border border-white/20 text-white/75 font-bold py-2.5 rounded-2xl text-xs">بدون نقاط</button>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-sinjimgame text-white rounded-2xl p-3 border-2 border-white text-center">
+              <div class="text-xs font-extrabold truncate">${sinjimState.team1}</div>
+              <div class="text-2xl font-black">${sinjimState.score1}</div>
+              <div class="flex justify-center gap-1 mt-1">
+                <button onclick="if(!sinjimState.double1){SFX.pop();sinjimState.double1=true;sinjimState.activeDouble=true;showToast('دبل النقاط (×2) مفعل!');renderSinjimBoard();}" class="text-[10px] font-black px-2 py-0.5 rounded-full border border-white ${sinjimState.double1 ? 'bg-black/30 opacity-50 line-through' : 'bg-yellowgame text-darkbg'}">×2 دبل</button>
+                <button onclick="if(!sinjimState.steal1){SFX.pop();sinjimState.steal1=true;showToast('${sinjimState.team1} استخدم الخطف!');renderSinjimBoard();}" class="text-[10px] font-black px-2 py-0.5 rounded-full border border-white ${sinjimState.steal1 ? 'bg-black/30 opacity-50 line-through' : 'bg-darkbg text-white'}">خطف</button>
+              </div>
+            </div>
+            <div class="bg-mazadgame text-white rounded-2xl p-3 border-2 border-white text-center">
+              <div class="text-xs font-extrabold truncate">${sinjimState.team2}</div>
+              <div class="text-2xl font-black">${sinjimState.score2}</div>
+              <div class="flex justify-center gap-1 mt-1">
+                <button onclick="if(!sinjimState.double2){SFX.pop();sinjimState.double2=true;sinjimState.activeDouble=true;showToast('دبل النقاط (×2) مفعل!');renderSinjimBoard();}" class="text-[10px] font-black px-2 py-0.5 rounded-full border border-white ${sinjimState.double2 ? 'bg-black/30 opacity-50 line-through' : 'bg-yellowgame text-darkbg'}">×2 دبل</button>
+                <button onclick="if(!sinjimState.steal2){SFX.pop();sinjimState.steal2=true;showToast('${sinjimState.team2} استخدم الخطف!');renderSinjimBoard();}" class="text-[10px] font-black px-2 py-0.5 rounded-full border border-white ${sinjimState.steal2 ? 'bg-black/30 opacity-50 line-through' : 'bg-darkbg text-white'}">خطف</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${SINJIM_BOARD.map((cat, ci) => `
+              <div class="bg-carddark border-2 border-white/15 rounded-2xl p-2.5 flex flex-col gap-1.5">
+                <div class="text-center text-xs font-black text-yellowgame pb-1 border-b border-white/10">${cat.category}</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${cat.questions.map((q, qi) => {
+                    const done = sinjimState.used[`${ci}-${qi}`];
+                    return `<button onclick="sinjimOpen(${ci}, ${qi})" class="btn-pop py-2 rounded-xl text-xs font-black border ${done ? 'bg-darkbg text-white/25 border-white/5 line-through' : 'bg-sinjimgame text-white border-white/80'}">${q.pts}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="sinjimBegin()" class="btn-pop bg-carddark border-2 border-white/20 text-white font-bold py-3 rounded-2xl text-xs">لوحة أسئلة جديدة 🔄</button>
+        </div>
+        ${modalHtml}
+      `;
+    }
+
+    // =========================================================================
+    // 10. GAME 7: المزاد
+    // =========================================================================
+    let mazadState = { team1: 'الفريق الأول', team2: 'الفريق الثاني', score1: 0, score2: 0, usedIndices: [], promptIndex: 0, bid: 3, bidder: 1, phase: 'bid', count: 0, timeLeft: 30, timerId: null, lastResult: '' };
+
+    function mazadPickPrompt() {
+      if (mazadState.usedIndices.length >= MAZAD_PROMPTS.length) mazadState.usedIndices = [];
+      const avail = MAZAD_PROMPTS.map((_, i) => i).filter(i => !mazadState.usedIndices.includes(i));
+      const idx = avail[Math.floor(Math.random() * avail.length)];
+      mazadState.usedIndices.push(idx); mazadState.promptIndex = idx;
+    }
+    function startMazad() { setHeader(true, 'المزاد'); updateNav('game'); renderMazadSetup(); }
+    function renderMazadSetup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-mazadgame text-white rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات المزاد (ورّط خويك)</h2>
+            <p class="text-xs font-bold opacity-90 mt-0.5">زايد على العدد وأثبتها قبل لا تخلص الـ 30 ثانية!</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <input id="mz-t1" type="text" value="${mazadState.team1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            <input id="mz-t2" type="text" value="${mazadState.team2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+          </div>
+          <button onclick="mazadBegin()" class="btn-pop w-full bg-mazadgame text-white font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ المزاد! 🔨</button>
+        </div>
+      `;
+    }
+    function mazadBegin() {
+      mazadState.team1 = document.getElementById('mz-t1').value.trim() || 'الفريق الأول';
+      mazadState.team2 = document.getElementById('mz-t2').value.trim() || 'الفريق الثاني';
+      mazadState.score1 = 0; mazadState.score2 = 0; mazadState.usedIndices = [];
+      mazadNewRound();
+    }
+    function mazadNewRound() {
+      clearInterval(mazadState.timerId); mazadPickPrompt();
+      mazadState.bid = 3; mazadState.bidder = 1; mazadState.phase = 'bid'; mazadState.count = 0; mazadState.timeLeft = 30;
+      SFX.pop(); renderMazad();
+    }
+    function renderMazad() {
+      const prompt = MAZAD_PROMPTS[mazadState.promptIndex];
+      const bidderName = mazadState.bidder === 1 ? mazadState.team1 : mazadState.team2;
+      if (mazadState.phase === 'bid') {
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex flex-col gap-4">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-carddark border-2 border-white/15 rounded-2xl p-3 text-center"><div class="text-xs font-bold text-white/60">${mazadState.team1}</div><div class="text-2xl font-black">${mazadState.score1}</div></div>
+              <div class="bg-carddark border-2 border-white/15 rounded-2xl p-3 text-center"><div class="text-xs font-bold text-white/60">${mazadState.team2}</div><div class="text-2xl font-black">${mazadState.score2}</div></div>
+            </div>
+            <div class="bg-mazadgame text-white border-4 border-white rounded-3xl p-6 text-center shadow-lg">
+              <div class="flex justify-between items-center text-[11px] font-black opacity-85 mb-2"><span>المرحلة 1: المزايدة</span><button onclick="mazadNewRound()" class="bg-black/25 px-2.5 py-0.5 rounded-lg">🔄 تغيير</button></div>
+              <h2 class="text-2xl font-black">${prompt}</h2>
+            </div>
+            <div class="bg-carddark border-2 border-white/10 rounded-3xl p-5 flex flex-col items-center gap-4">
+              <span class="text-xs font-bold text-white/60">أعلى مزايدة حالياً:</span>
+              <div class="flex items-center gap-5">
+                <button onclick="if(mazadState.bid>1){SFX.click();mazadState.bid--;renderMazad();}" class="btn-pop w-14 h-14 rounded-2xl bg-darkbg border-2 border-white/20 text-3xl font-black">-</button>
+                <span class="text-5xl font-black text-yellowgame w-16 text-center">${mazadState.bid}</span>
+                <button onclick="SFX.pop();mazadState.bid++;renderMazad();" class="btn-pop w-14 h-14 rounded-2xl bg-mazadgame border-2 border-white text-3xl font-black">+</button>
+              </div>
+              <div class="w-full grid grid-cols-2 gap-2.5 mt-1">
+                <button onclick="SFX.click();mazadState.bidder=1;renderMazad();" class="btn-pop py-3 rounded-2xl text-xs font-black border-2 ${mazadState.bidder === 1 ? 'bg-yellowgame text-darkbg border-white' : 'bg-darkbg text-white/70 border-white/10'}">${mazadState.team1}</button>
+                <button onclick="SFX.click();mazadState.bidder=2;renderMazad();" class="btn-pop py-3 rounded-2xl text-xs font-black border-2 ${mazadState.bidder === 2 ? 'bg-yellowgame text-darkbg border-white' : 'bg-darkbg text-white/70 border-white/10'}">${mazadState.team2}</button>
+              </div>
+            </div>
+            <button onclick="mazadStartRun()" class="btn-pop w-full bg-white text-darkbg font-black text-lg py-4 rounded-3xl">ابدأ التحدي! (${bidderName}: ${mazadState.bid})</button>
+          </div>
+        `;
+      } else if (mazadState.phase === 'run') {
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex-1 flex flex-col justify-between gap-4 py-1">
+            <div class="flex items-center justify-between bg-carddark px-4 py-3 rounded-2xl border border-white/10">
+              <span class="text-xs font-black text-yellowgame">${bidderName}</span>
+              <span id="mz-timer" class="text-3xl font-black">${mazadState.timeLeft}</span>
+              <span class="text-xs font-black bg-mazadgame px-2.5 py-1 rounded-full">الهدف: ${mazadState.bid}</span>
+            </div>
+            <div class="bg-carddark border-2 border-mazadgame rounded-3xl p-4 text-center"><h2 class="text-xl font-black">${prompt}</h2></div>
+            <button onclick="mazadTapCorrect()" class="btn-pop flex-1 bg-mazadgame text-white border-4 border-white rounded-3xl p-6 flex flex-col items-center justify-center gap-2 shadow-xl">
+              <span class="text-6xl font-black">${mazadState.count} / ${mazadState.bid}</span>
+              <span class="text-lg font-black mt-2">+1 إجابة صحيحة ✓</span>
+            </button>
+            <button onclick="mazadFail()" class="btn-pop bg-red-500 text-white font-black py-3.5 rounded-2xl border-2 border-white text-sm">فشل / انتهى ✕</button>
+          </div>
+        `;
+      } else {
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-6">
+            <div class="w-full bg-carddark border-4 border-mazadgame rounded-3xl p-7">
+              <div class="text-5xl mb-2">🔨</div>
+              <h2 class="text-2xl font-black">${mazadState.lastResult}</h2>
+              <div class="grid grid-cols-2 gap-3 mt-5">
+                <div class="bg-darkbg p-3 rounded-2xl border border-white/10"><div class="text-xs font-bold text-white/60">${mazadState.team1}</div><div class="text-3xl font-black">${mazadState.score1}</div></div>
+                <div class="bg-darkbg p-3 rounded-2xl border border-white/10"><div class="text-xs font-bold text-white/60">${mazadState.team2}</div><div class="text-3xl font-black">${mazadState.score2}</div></div>
+              </div>
+            </div>
+            <button onclick="mazadNewRound()" class="btn-pop w-full bg-mazadgame text-white font-black text-lg py-4 rounded-3xl border-4 border-white">الجولة التالية ←</button>
+          </div>
+        `;
+      }
+    }
+    function mazadStartRun() {
+      mazadState.phase = 'run'; mazadState.count = 0; mazadState.timeLeft = 30; SFX.success(); renderMazad();
+      clearInterval(mazadState.timerId);
+      mazadState.timerId = setInterval(() => {
+        mazadState.timeLeft--;
+        const el = document.getElementById('mz-timer');
+        if (el) el.textContent = mazadState.timeLeft;
+        if (mazadState.timeLeft <= 8 && mazadState.timeLeft > 0) SFX.tick();
+        if (mazadState.timeLeft <= 0) mazadFail();
+      }, 1000);
+    }
+    function mazadTapCorrect() {
+      mazadState.count++;
+      if (mazadState.count >= mazadState.bid) {
+        clearInterval(mazadState.timerId); SFX.win();
+        const name = mazadState.bidder === 1 ? mazadState.team1 : mazadState.team2;
+        if (mazadState.bidder === 1) mazadState.score1++; else mazadState.score2++;
+        mazadState.lastResult = `كفو! ${name} جابوا ${mazadState.bid} وأخذوا النقطة!`; mazadState.phase = 'result';
+      } else SFX.success();
+      renderMazad();
+    }
+    function mazadFail() {
+      clearInterval(mazadState.timerId); SFX.buzzer();
+      const other = mazadState.bidder === 1 ? 2 : 1;
+      const otherName = other === 1 ? mazadState.team1 : mazadState.team2;
+      if (other === 1) mazadState.score1++; else mazadState.score2++;
+      mazadState.lastResult = `انتهى الوقت! النقطة تروح لـ ${otherName}!`; mazadState.phase = 'result'; renderMazad();
+    }
+
+    // =========================================================================
+    // 11. GAME 8: اقشط واخسر
+    // =========================================================================
+    let ekshatState = { team1: 'الفريق الأول', team2: 'الفريق الثاني', score1: 0, score2: 0, turn: 1, usedIndices: [], qIndex: 0, revealedHints: {}, strikes: 0, potential: 70, answerShown: false };
+
+    function ekshatPickRandom() {
+      if (ekshatState.usedIndices.length >= EKSHAT_DATA.length) ekshatState.usedIndices = [];
+      const avail = EKSHAT_DATA.map((_, i) => i).filter(i => !ekshatState.usedIndices.includes(i));
+      const idx = avail[Math.floor(Math.random() * avail.length)];
+      ekshatState.usedIndices.push(idx); ekshatState.qIndex = idx;
+    }
+    function startEkshat() { setHeader(true, 'اقشط واخسر'); updateNav('game'); renderEkshatSetup(); }
+    function renderEkshatSetup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-ekshatgame text-white rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات اقشط واخسر</h2>
+            <p class="text-xs font-bold opacity-90 mt-0.5">ابدأ بـ 70 نقطة و6 تلميحات مقفولة. كل تلميح يخصم 10 نقاط ولك 3 محاولات فقط!</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <input id="ek-t1" type="text" value="${ekshatState.team1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            <input id="ek-t2" type="text" value="${ekshatState.team2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+          </div>
+          <button onclick="ekshatBegin()" class="btn-pop w-full bg-ekshatgame text-white font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ اللعب! 🔥</button>
+        </div>
+      `;
+    }
+    function ekshatBegin() {
+      ekshatState.team1 = document.getElementById('ek-t1').value.trim() || 'الفريق الأول';
+      ekshatState.team2 = document.getElementById('ek-t2').value.trim() || 'الفريق الثاني';
+      ekshatState.score1 = 0; ekshatState.score2 = 0; ekshatState.turn = 1; ekshatState.usedIndices = [];
+      ekshatNewRound();
+    }
+    function ekshatNewRound(switchTurn = false) {
+      if (switchTurn) ekshatState.turn = ekshatState.turn === 1 ? 2 : 1;
+      ekshatPickRandom(); ekshatState.revealedHints = {}; ekshatState.strikes = 0; ekshatState.potential = 70; ekshatState.answerShown = false;
+      SFX.pop(); renderEkshatGame();
+    }
+    function ekshatRevealHint(idx) {
+      if (ekshatState.revealedHints[idx] || ekshatState.answerShown) return;
+      ekshatState.revealedHints[idx] = true; ekshatState.potential = Math.max(10, ekshatState.potential - 10);
+      SFX.reveal(); renderEkshatGame();
+    }
+    function ekshatStrike() {
+      if (ekshatState.strikes >= 3 || ekshatState.answerShown) return;
+      ekshatState.strikes++; SFX.buzzer();
+      if (ekshatState.strikes >= 3) showToast('انتهت الـ 3 محاولات! اكشف الإجابة.');
+      renderEkshatGame();
+    }
+    function ekshatAwardAndReveal() {
+      if (!ekshatState.answerShown) {
+        ekshatState.answerShown = true;
+        if (ekshatState.strikes < 3) {
+          if (ekshatState.turn === 1) ekshatState.score1 += ekshatState.potential; else ekshatState.score2 += ekshatState.potential;
+          SFX.win(); showToast(`+${ekshatState.potential} نقطة!`);
+        } else SFX.buzzer();
+      }
+      renderEkshatGame();
+    }
+    function renderEkshatGame() {
+      const item = EKSHAT_DATA[ekshatState.qIndex];
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div onclick="ekshatState.turn=1;renderEkshatGame();" class="cursor-pointer rounded-2xl p-3 text-center border-2 ${ekshatState.turn === 1 ? 'bg-ekshatgame text-white border-white' : 'bg-carddark text-white border-white/10'}">
+              <div class="text-xs font-extrabold truncate">${ekshatState.team1}</div><div class="text-2xl font-black">${ekshatState.score1}</div>
+            </div>
+            <div onclick="ekshatState.turn=2;renderEkshatGame();" class="cursor-pointer rounded-2xl p-3 text-center border-2 ${ekshatState.turn === 2 ? 'bg-yellowgame text-darkbg border-white' : 'bg-carddark text-white border-white/10'}">
+              <div class="text-xs font-extrabold truncate">${ekshatState.team2}</div><div class="text-2xl font-black">${ekshatState.score2}</div>
+            </div>
+          </div>
+          <div class="bg-carddark border-4 border-ekshatgame rounded-3xl p-4 text-center">
+            <div class="flex items-center justify-between text-xs font-black mb-2">
+              <span class="bg-ekshatgame text-white px-3 py-1 rounded-full">${item.category}</span>
+              <span class="bg-yellowgame text-darkbg px-3 py-1 rounded-full">الرصيد: ${ekshatState.potential} نقطة</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 mt-2">
+              <span class="text-xs font-bold text-white/60">الأخطاء:</span>
+              ${[0,1,2].map(i => `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black ${i < ekshatState.strikes ? 'bg-red-500 text-white border border-white' : 'bg-darkbg text-white/25 border border-white/10'}">✕</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            ${item.hints.map((h, i) => ekshatState.revealedHints[i] ? `
+              <div class="bg-carddark border-2 border-yellowgame/70 rounded-2xl p-3 flex items-center gap-3">
+                <span class="w-7 h-7 flex-shrink-0 rounded-full bg-yellowgame text-darkbg flex items-center justify-center text-xs font-black">${i + 1}</span>
+                <span class="text-sm font-bold text-white">${h}</span>
+              </div>
+            ` : `
+              <button onclick="ekshatRevealHint(${i})" class="btn-pop bg-ekshatgame/90 text-white border-2 border-white rounded-2xl p-3 flex items-center justify-between">
+                <span class="font-black text-sm">تلميح ${i + 1} (اضغط للكشف)</span>
+                <span class="text-xs font-black bg-black/25 px-2 py-0.5 rounded-full">-10 نقاط</span>
+              </button>
+            `).join('')}
+          </div>
+          ${ekshatState.answerShown ? `<div class="bg-emerald-600 text-white border-4 border-white rounded-3xl p-4 text-center"><div class="text-xs font-bold opacity-90">الإجابة الصحيحة:</div><div class="text-2xl font-black mt-0.5">${item.answer}</div></div>` : ''}
+          ${!ekshatState.answerShown ? `<div class="grid grid-cols-2 gap-2"><button onclick="ekshatStrike()" class="btn-pop bg-red-600 text-white font-black py-3.5 rounded-2xl border-2 border-white text-xs">محاولة خاطئة (X)</button><button onclick="ekshatAwardAndReveal()" class="btn-pop bg-emerald-500 text-white font-black py-3.5 rounded-2xl border-2 border-white text-xs">كشف + إضافة (${ekshatState.potential})</button></div>` : ''}
+          <button onclick="ekshatNewRound(true)" class="btn-pop w-full bg-white text-darkbg font-black py-3.5 rounded-2xl text-sm">تبديل الدور / سؤال جديد ↻</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. GAME 9: وزّع يا ذيبان
+    // =========================================================================
+    let wazzaaState = { team1: 'الفريق الأول', team2: 'الفريق الثاني', score1: 0, score2: 0, usedIndices: [], qIndex: 0, phase: 't1', bets1: [0,0,0,0,0,0,0], bets2: [0,0,0,0,0,0,0] };
+
+    function wazzaaPickRandom() {
+      if (wazzaaState.usedIndices.length >= WAZZAA_DATA.length) wazzaaState.usedIndices = [];
+      const avail = WAZZAA_DATA.map((_, i) => i).filter(i => !wazzaaState.usedIndices.includes(i));
+      const idx = avail[Math.floor(Math.random() * avail.length)];
+      wazzaaState.usedIndices.push(idx); wazzaaState.qIndex = idx;
+    }
+    function startWazzaa() { setHeader(true, 'وزّع يا ذيبان'); updateNav('game'); renderWazzaaSetup(); }
+    function renderWazzaaSetup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-wazzaagame text-darkbg rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات وزّع يا ذيبان</h2>
+            <p class="text-xs font-bold opacity-85 mt-0.5">لكل فريق 10 قروش لتوزيعها على 7 خيارات حسب ثقتكم في الإجابة!</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <input id="wz-t1" type="text" value="${wazzaaState.team1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            <input id="wz-t2" type="text" value="${wazzaaState.team2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+          </div>
+          <button onclick="wazzaaBegin()" class="btn-pop w-full bg-wazzaagame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ التوزيع! 🪙</button>
+        </div>
+      `;
+    }
+    function wazzaaBegin() {
+      wazzaaState.team1 = document.getElementById('wz-t1').value.trim() || 'الفريق الأول';
+      wazzaaState.team2 = document.getElementById('wz-t2').value.trim() || 'الفريق الثاني';
+      wazzaaState.score1 = 0; wazzaaState.score2 = 0; wazzaaState.usedIndices = [];
+      wazzaaNewRound();
+    }
+    function wazzaaNewRound() {
+      wazzaaPickRandom(); wazzaaState.phase = 't1'; wazzaaState.bets1 = [0,0,0,0,0,0,0]; wazzaaState.bets2 = [0,0,0,0,0,0,0];
+      SFX.pop(); renderWazzaa();
+    }
+    function wazzaaAdjust(team, idx, delta) {
+      const bets = team === 1 ? wazzaaState.bets1 : wazzaaState.bets2;
+      const used = bets.reduce((a, b) => a + b, 0);
+      if (delta > 0 && used >= 10) return showToast('خلصت الـ 10 قروش!');
+      if (delta < 0 && bets[idx] <= 0) return;
+      bets[idx] += delta; SFX.click(); renderWazzaa();
+    }
+    function renderWazzaa() {
+      const item = WAZZAA_DATA[wazzaaState.qIndex];
+      if (wazzaaState.phase === 'pass') {
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-8">
+            <div class="w-full bg-carddark border-4 border-wazzaagame rounded-3xl p-8">
+              <div class="text-5xl mb-3">🤝</div>
+              <h2 class="text-2xl font-black">تم حفظ توزيع ${wazzaaState.team1}!</h2>
+              <p class="text-sm font-bold text-white/65 mt-2">مرر الجوال الآن لـ <b class="text-wazzaagame">${wazzaaState.team2}</b>.</p>
+            </div>
+            <button onclick="SFX.pop();wazzaaState.phase='t2';renderWazzaa();" class="btn-pop w-full bg-wazzaagame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">دور ${wazzaaState.team2}</button>
+          </div>
+        `; return;
+      }
+      if (wazzaaState.phase === 'reveal') {
+        const gain1 = wazzaaState.bets1[item.correct]; const gain2 = wazzaaState.bets2[item.correct];
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex flex-col gap-3.5">
+            <div class="bg-carddark border-2 border-wazzaagame rounded-3xl p-4 text-center"><h2 class="text-base font-black">${item.q}</h2></div>
+            <div class="grid grid-cols-2 gap-2.5 text-center">
+              <div class="bg-emerald-600/25 border-2 border-emerald-400 rounded-2xl p-3"><div class="text-xs font-bold">${wazzaaState.team1}</div><div class="text-2xl font-black text-emerald-300">+${gain1}</div><div class="text-[11px] font-bold text-white/60">المجموع: ${wazzaaState.score1}</div></div>
+              <div class="bg-emerald-600/25 border-2 border-emerald-400 rounded-2xl p-3"><div class="text-xs font-bold">${wazzaaState.team2}</div><div class="text-2xl font-black text-emerald-300">+${gain2}</div><div class="text-[11px] font-bold text-white/60">المجموع: ${wazzaaState.score2}</div></div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              ${item.choices.map((c, i) => `<div class="rounded-2xl p-2.5 px-3 border-2 flex items-center justify-between ${i === item.correct ? 'bg-emerald-600 text-white border-white' : 'bg-carddark text-white/70 border-white/10'}"><span class="text-sm font-black">${i === item.correct ? '✅ ' : ''}${c}</span><div class="flex gap-2 text-[11px] font-black"><span class="bg-black/25 px-2 py-0.5 rounded-full">${wazzaaState.bets1[i]}</span><span class="bg-black/25 px-2 py-0.5 rounded-full">${wazzaaState.bets2[i]}</span></div></div>`).join('')}
+            </div>
+            <button onclick="wazzaaNewRound()" class="btn-pop w-full bg-wazzaagame text-darkbg font-black py-4 rounded-3xl border-4 border-white">الجولة التالية ←</button>
+          </div>
+        `; return;
+      }
+      const team = wazzaaState.phase === 't1' ? 1 : 2;
+      const teamName = team === 1 ? wazzaaState.team1 : wazzaaState.team2;
+      const bets = team === 1 ? wazzaaState.bets1 : wazzaaState.bets2;
+      const remaining = 10 - bets.reduce((a, b) => a + b, 0);
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-3">
+          <div class="bg-wazzaagame text-darkbg rounded-3xl p-4 border-4 border-white text-center">
+            <div class="flex justify-between items-center text-xs font-black mb-1"><span class="bg-darkbg text-white px-2.5 py-0.5 rounded-full">دور: ${teamName}</span><span class="bg-white text-darkbg px-2.5 py-0.5 rounded-full">المتبقي: ${remaining} / 10</span></div>
+            <h2 class="text-base font-black mt-1">${item.q}</h2>
+          </div>
+          <div class="flex flex-col gap-2">
+            ${item.choices.map((c, i) => `
+              <div class="bg-carddark border-2 ${bets[i] > 0 ? 'border-wazzaagame' : 'border-white/10'} rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                <span class="text-sm font-bold flex-1">${c}</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="wazzaaAdjust(${team}, ${i}, -1)" class="btn-pop w-8 h-8 rounded-xl bg-darkbg border border-white/20 font-black">-</button>
+                  <span class="w-6 text-center font-black text-wazzaagame">${bets[i]}</span>
+                  <button onclick="wazzaaAdjust(${team}, ${i}, 1)" class="btn-pop w-8 h-8 rounded-xl bg-wazzaagame text-darkbg font-black">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="wazzaaConfirm(${team}, ${remaining})" class="btn-pop w-full bg-white text-darkbg font-black py-3.5 rounded-3xl">${team === 1 ? 'تأكيد وتمرير ←' : 'كشف النتيجة! 🎯'}</button>
+        </div>
+      `;
+    }
+    function wazzaaConfirm(team, remaining) {
+      if (remaining > 0) return showToast(`باقي عندك ${remaining} قروش لازم توزعها!`);
+      if (team === 1) { SFX.success(); wazzaaState.phase = 'pass'; }
+      else {
+        const item = WAZZAA_DATA[wazzaaState.qIndex];
+        wazzaaState.score1 += wazzaaState.bets1[item.correct]; wazzaaState.score2 += wazzaaState.bets2[item.correct];
+        SFX.win(); wazzaaState.phase = 'reveal';
+      }
+      renderWazzaa();
+    }
+
+    // =========================================================================
+    // 13. GAME 10: اقرأ خويك
+    // =========================================================================
+    let eqraState = { p1: 'اللاعب الأول', p2: 'اللاعب الثاني', score1: 0, score2: 0, chooser: 1, usedIndices: [], qIndex: 0, phase: 'pick', secretChoice: null, percents: [0,0,0,0,0] };
+
+    function eqraPickRandom() {
+      if (eqraState.usedIndices.length >= EQRA_DATA.length) eqraState.usedIndices = [];
+      const avail = EQRA_DATA.map((_, i) => i).filter(i => !eqraState.usedIndices.includes(i));
+      const idx = avail[Math.floor(Math.random() * avail.length)];
+      eqraState.usedIndices.push(idx); eqraState.qIndex = idx;
+    }
+    function startEqra() { setHeader(true, 'اقرأ خويك'); updateNav('game'); renderEqraSetup(); }
+    function renderEqraSetup() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-eqragame text-darkbg rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات اقرأ خويك</h2>
+            <p class="text-xs font-bold opacity-85 mt-0.5">الأول يختار تفضيله سراً، وخويه يوزع 100% (4 أرباع × 25%) عشان يصيده!</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <input id="eq-p1" type="text" value="${eqraState.p1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            <input id="eq-p2" type="text" value="${eqraState.p2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+          </div>
+          <button onclick="eqraBegin()" class="btn-pop w-full bg-eqragame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ اللعب! 🧠</button>
+        </div>
+      `;
+    }
+    function eqraBegin() {
+      eqraState.p1 = document.getElementById('eq-p1').value.trim() || 'اللاعب الأول';
+      eqraState.p2 = document.getElementById('eq-p2').value.trim() || 'اللاعب الثاني';
+      eqraState.score1 = 0; eqraState.score2 = 0; eqraState.chooser = 1; eqraState.usedIndices = [];
+      eqraNewRound(false);
+    }
+    function eqraNewRound(swap = true) {
+      if (swap) eqraState.chooser = eqraState.chooser === 1 ? 2 : 1;
+      eqraPickRandom(); eqraState.phase = 'pick'; eqraState.secretChoice = null; eqraState.percents = [0,0,0,0,0];
+      SFX.pop(); renderEqra();
+    }
+    function eqraAdjust(idx, delta) {
+      const total = eqraState.percents.reduce((a, b) => a + b, 0);
+      if (delta > 0 && total >= 100) return showToast('وزعت الـ 100% كلها!');
+      if (delta < 0 && eqraState.percents[idx] <= 0) return;
+      eqraState.percents[idx] += delta; SFX.click(); renderEqra();
+    }
+    function renderEqra() {
+      const item = EQRA_DATA[eqraState.qIndex];
+      const chooserName = eqraState.chooser === 1 ? eqraState.p1 : eqraState.p2;
+      const guesserName = eqraState.chooser === 1 ? eqraState.p2 : eqraState.p1;
+      if (eqraState.phase === 'pick') {
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex flex-col gap-3.5">
+            <div class="bg-eqragame text-darkbg rounded-3xl p-4 border-4 border-white text-center">
+              <span class="bg-darkbg text-white text-xs font-black px-3 py-1 rounded-full">اختيار ${chooserName} السري</span>
+              <h2 class="text-lg font-black mt-2">${item.q}</h2>
+            </div>
+            <div class="flex flex-col gap-2.5">${item.choices.map((c, i) => `<button onclick="SFX.success();eqraState.secretChoice=${i};eqraState.phase='pass';renderEqra();" class="btn-pop bg-carddark border-2 border-white/15 rounded-2xl p-4 text-right font-black">${c}</button>`).join('')}</div>
+          </div>
+        `;
+      } else if (eqraState.phase === 'pass') {
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-8">
+            <div class="w-full bg-carddark border-4 border-eqragame rounded-3xl p-8"><div class="text-5xl mb-3">🤫</div><h2 class="text-2xl font-black">تم حفظ اختيار ${chooserName}!</h2><p class="text-sm font-bold text-white/65 mt-2">مرر الجوال الآن لـ <b class="text-eqragame">${guesserName}</b>.</p></div>
+            <button onclick="SFX.pop();eqraState.phase='guess';renderEqra();" class="btn-pop w-full bg-eqragame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">دور ${guesserName}</button>
+          </div>
+        `;
+      } else if (eqraState.phase === 'guess') {
+        const rem = 100 - eqraState.percents.reduce((a, b) => a + b, 0);
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex flex-col gap-3">
+            <div class="bg-eqragame text-darkbg rounded-3xl p-4 border-4 border-white text-center">
+              <div class="flex justify-between items-center text-xs font-black mb-1"><span class="bg-darkbg text-white px-2.5 py-0.5 rounded-full">تخمين: ${guesserName}</span><span class="bg-white text-darkbg px-2.5 py-0.5 rounded-full">المتبقي: ${rem}%</span></div>
+              <h2 class="text-base font-black mt-1">${item.q}</h2>
+            </div>
+            <div class="flex flex-col gap-2">
+              ${item.choices.map((c, i) => `
+                <div class="bg-carddark border-2 ${eqraState.percents[i] > 0 ? 'border-eqragame' : 'border-white/10'} rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold flex-1">${c}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="eqraAdjust(${i}, -25)" class="btn-pop px-2.5 py-1.5 rounded-xl bg-darkbg border border-white/20 font-black text-xs">-25</button>
+                    <span class="w-11 text-center font-black text-eqragame text-sm">${eqraState.percents[i]}%</span>
+                    <button onclick="eqraAdjust(${i}, 25)" class="btn-pop px-2.5 py-1.5 rounded-xl bg-eqragame text-darkbg font-black text-xs">+25</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="eqraReveal(${rem})" class="btn-pop w-full bg-white text-darkbg font-black py-3.5 rounded-3xl">كشف اختيار ${chooserName}! 🎯</button>
+          </div>
+        `;
+      } else {
+        const gained = eqraState.percents[eqraState.secretChoice];
+        document.getElementById('content').innerHTML = `
+          <div class="screen flex flex-col gap-4 text-center">
+            <div class="bg-carddark border-4 border-eqragame rounded-3xl p-6">
+              <div class="text-xs font-bold text-white/60">اختيار ${chooserName} الفعلي كان:</div>
+              <div class="text-2xl font-black text-eqragame my-2">${item.choices[eqraState.secretChoice]}</div>
+              <div class="inline-block bg-emerald-600 text-white font-black px-5 py-2 rounded-full text-lg mt-1">+${gained}% لـ ${guesserName}!</div>
+              <div class="grid grid-cols-2 gap-3 mt-5">
+                <div class="bg-darkbg p-3 rounded-2xl border border-white/10"><div class="text-xs font-bold text-white/60">${eqraState.p1}</div><div class="text-2xl font-black">${eqraState.score1}%</div></div>
+                <div class="bg-darkbg p-3 rounded-2xl border border-white/10"><div class="text-xs font-bold text-white/60">${eqraState.p2}</div><div class="text-2xl font-black">${eqraState.score2}%</div></div>
+              </div>
+            </div>
+            <button onclick="eqraNewRound(true)" class="btn-pop w-full bg-eqragame text-darkbg font-black py-4 rounded-3xl border-4 border-white">السؤال التالي ←</button>
+          </div>
+        `;
+      }
+    }
+    function eqraReveal(rem) {
+      if (rem > 0) return showToast(`باقي عندك ${rem}% لازم توزعها!`);
+      const gained = eqraState.percents[eqraState.secretChoice];
+      if (eqraState.chooser === 1) eqraState.score2 += gained; else eqraState.score1 += gained;
+      if (gained > 0) SFX.win(); else SFX.buzzer();
+      eqraState.phase = 'reveal'; renderEqra();
+    }
+
+    // =========================================================================
+    // 14. GAME 11: السعر الصح
+    // =========================================================================
+    let priceState = { mode: 'teams', team1: 'الفريق الأول', team2: 'الفريق الثاني', total1: 0, total2: 0, usedIndices: [], rounds: [], roundIdx: 0, phase: 'setup', guess1: null, guess2: null, history: [], wins1: 0, wins2: 0, matchScore1: 0, matchScore2: 0, timeLeft: 20, timerId: null };
+
+    function priceCalcScore(actual, guess) {
+      if (guess === null || isNaN(guess)) return { diff: null, pts: 0, label: 'انتهى الوقت!' };
+      const diff = Number(Math.abs(actual - guess).toFixed(2));
+      if (diff === 0) return { diff: 0, pts: 4, label: 'السعر بالضبط! 🎯' };
+      if (diff <= 1) return { diff, pts: 3, label: 'فرق ريال أو أقل' };
+      if (diff <= 2) return { diff, pts: 2, label: 'فرق ريالين' };
+      if (diff <= 3) return { diff, pts: 1, label: 'فرق 3 ريال' };
+      return { diff, pts: 0, label: 'بعيد عن السعر' };
+    }
+    function pricePickFive() {
+      const picked = [];
+      for (let i = 0; i < 5; i++) {
+        if (priceState.usedIndices.length >= PRICE_DATA.length) priceState.usedIndices = [];
+        const avail = PRICE_DATA.map((_, idx) => idx).filter(idx => !priceState.usedIndices.includes(idx));
+        const choice = avail[Math.floor(Math.random() * avail.length)];
+        priceState.usedIndices.push(choice); picked.push(PRICE_DATA[choice]);
+      }
+      priceState.rounds = picked;
+    }
+    function startPriceGame() { clearInterval(priceState.timerId); setHeader(true, 'السعر الصح'); updateNav('game'); renderPriceSetup(); }
+    function renderPriceSetup() {
+      clearInterval(priceState.timerId);
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-pricedark text-white rounded-3xl p-4 border-4 border-white">
+            <h2 class="text-xl font-black">إعدادات السعر الصح 🛒</h2>
+            <p class="text-xs font-bold opacity-90 mt-1">5 منتجات من السوبرماركت • 20 ثانية لكل منتج!</p>
+          </div>
+          <div class="bg-carddark rounded-3xl p-4 border-2 border-white/10 flex flex-col gap-3">
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="SFX.click();priceState.mode='solo';renderPriceSetup();" class="btn-pop py-2.5 rounded-2xl text-sm font-black border-2 ${priceState.mode === 'solo' ? 'bg-pricegame text-darkbg border-white' : 'bg-darkbg text-white/70 border-white/10'}">فردي</button>
+              <button onclick="SFX.click();priceState.mode='teams';renderPriceSetup();" class="btn-pop py-2.5 rounded-2xl text-sm font-black border-2 ${priceState.mode === 'teams' ? 'bg-pricegame text-darkbg border-white' : 'bg-darkbg text-white/70 border-white/10'}">فريقين</button>
+            </div>
+            <input id="pr-t1" type="text" value="${priceState.team1}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>
+            ${priceState.mode === 'teams' ? `<input id="pr-t2" type="text" value="${priceState.team2}" class="w-full bg-darkbg border-2 border-white/15 rounded-2xl px-4 py-3 text-sm font-bold text-white"/>` : ''}
+          </div>
+          <button onclick="priceBeginMatch()" class="btn-pop w-full bg-pricegame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">ابدأ التسوّق! 🛒</button>
+        </div>
+      `;
+    }
+    function priceBeginMatch() {
+      const t1El = document.getElementById('pr-t1'); const t2El = document.getElementById('pr-t2');
+      if (t1El) priceState.team1 = t1El.value.trim() || 'الفريق الأول';
+      if (t2El) priceState.team2 = t2El.value.trim() || 'الفريق الثاني';
+      pricePickFive(); priceState.roundIdx = 0; priceState.history = []; priceState.wins1 = 0; priceState.wins2 = 0; priceState.matchScore1 = 0; priceState.matchScore2 = 0;
+      priceStartTurn(1);
+    }
+    function priceStartTurn(team) {
+      clearInterval(priceState.timerId); priceState.phase = team === 1 ? 'guess1' : 'guess2'; priceState.timeLeft = 20;
+      SFX.pop(); renderPriceTurn(team);
+      priceState.timerId = setInterval(() => {
+        priceState.timeLeft--;
+        const tEl = document.getElementById('pr-timer');
+        if (tEl) tEl.textContent = priceState.timeLeft;
+        if (priceState.timeLeft <= 5 && priceState.timeLeft > 0) SFX.tick();
+        if (priceState.timeLeft <= 0) { clearInterval(priceState.timerId); SFX.buzzer(); priceSubmitGuess(team, true); }
+      }, 1000);
+    }
+    function renderPriceTurn(team) {
+      const item = priceState.rounds[priceState.roundIdx];
+      const name = team === 1 ? priceState.team1 : priceState.team2;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="flex items-center justify-between bg-carddark px-4 py-2.5 rounded-2xl border border-white/10">
+            <span class="text-xs font-black text-pricegame">منتج ${priceState.roundIdx + 1} من 5</span>
+            <span id="pr-timer" class="text-2xl font-black bg-pricedark px-3.5 py-0.5 rounded-xl border border-white">${priceState.timeLeft}</span>
+            <span class="text-xs font-black truncate max-w-[100px]">${name}</span>
+          </div>
+          <div class="bg-pricedark text-white border-4 border-white rounded-3xl p-6 flex flex-col items-center text-center gap-2">
+            <span class="text-6xl">${item.emoji}</span>
+            <span class="bg-black/25 text-xs font-black px-3 py-0.5 rounded-full">${item.cat}</span>
+            <h2 class="text-2xl font-black mt-1">${item.name}</h2>
+          </div>
+          <div class="bg-carddark border-2 border-white/15 rounded-3xl p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <input id="pr-input" type="number" step="0.25" min="0" inputmode="decimal" placeholder="مثال: 11.50" class="flex-1 bg-darkbg border-2 border-pricegame rounded-2xl px-4 py-3.5 text-2xl font-black text-center text-white"/>
+              <span class="text-lg font-black text-pricegame bg-darkbg border-2 border-white/10 px-3 py-3.5 rounded-2xl">ر.س</span>
+            </div>
+            <button onclick="priceSubmitGuess(${team}, false)" class="btn-pop w-full bg-pricegame text-darkbg font-black text-lg py-4 rounded-2xl border-2 border-white">تأكيد السعر ✓</button>
+          </div>
+        </div>
+      `;
+    }
+    function priceSubmitGuess(team, timedOut) {
+      clearInterval(priceState.timerId);
+      const inp = document.getElementById('pr-input');
+      let val = null;
+      if (!timedOut && inp && inp.value.trim() !== '') {
+        val = parseFloat(inp.value.replace(',', '.'));
+        if (isNaN(val) || val < 0) return showToast('اكتب سعراً صحيحاً بالريال!');
+      }
+      if (team === 1) {
+        priceState.guess1 = val;
+        if (priceState.mode === 'teams') { priceState.phase = 'pass'; SFX.success(); renderPricePass(); return; }
+      } else priceState.guess2 = val;
+      priceFinalizeRound();
+    }
+    function renderPricePass() {
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex-1 flex flex-col items-center justify-center text-center gap-5 py-8">
+          <div class="w-full bg-carddark border-4 border-pricegame rounded-3xl p-8"><div class="text-5xl mb-3">🤫</div><h2 class="text-2xl font-black">تم حفظ تخمين ${priceState.team1}!</h2><p class="text-sm font-bold text-white/65 mt-2">مرر الجوال الآن لـ <b class="text-pricegame">${priceState.team2}</b>.</p></div>
+          <button onclick="priceStartTurn(2)" class="btn-pop w-full bg-pricegame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">دور ${priceState.team2}</button>
+        </div>
+      `;
+    }
+    function priceFinalizeRound() {
+      const item = priceState.rounds[priceState.roundIdx];
+      const r1 = priceCalcScore(item.price, priceState.guess1);
+      priceState.matchScore1 += r1.pts; priceState.total1 += r1.pts; if (r1.pts >= 1) priceState.wins1++;
+      let r2 = null;
+      if (priceState.mode === 'teams') {
+        r2 = priceCalcScore(item.price, priceState.guess2);
+        priceState.matchScore2 += r2.pts; priceState.total2 += r2.pts; if (r2.pts >= 1) priceState.wins2++;
+      }
+      priceState.history.push({ item, g1: priceState.guess1, r1, g2: priceState.guess2, r2 });
+      if (r1.pts > 0 || (r2 && r2.pts > 0)) SFX.win(); else SFX.buzzer();
+      renderPriceRoundResult(item, r1, r2);
+    }
+    function renderPriceRoundResult(item, r1, r2) {
+      const isLast = priceState.roundIdx >= 4;
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-carddark border-4 border-white rounded-3xl p-5 text-center">
+            <div class="text-4xl">${item.emoji}</div><div class="text-sm font-bold text-white/75">${item.name}</div>
+            <div class="mt-2 inline-block bg-pricedark border-2 border-white px-5 py-2 rounded-2xl"><div class="text-[11px] font-bold">السعر الحقيقي</div><div class="text-3xl font-black">${item.price.toFixed(2)} ريال</div></div>
+          </div>
+          <div class="bg-white text-darkbg rounded-3xl p-4 border-4 border-pricedark flex flex-col gap-2">
+            <div class="flex justify-between text-sm font-black"><span>${priceState.team1}</span><span>تخمينك: ${priceState.guess1 !== null ? priceState.guess1.toFixed(2) : '—'}</span></div>
+            <div class="bg-pricedark text-white rounded-2xl px-4 py-2 flex justify-between font-black"><span>الفرق: ${r1.diff !== null ? r1.diff.toFixed(2) + ' ريال' : 'انتهى الوقت'}</span><span class="bg-yellowgame text-darkbg px-2.5 rounded-full text-xs">${r1.pts} نقاط</span></div>
+          </div>
+          ${priceState.mode === 'teams' && r2 ? `
+            <div class="bg-white text-darkbg rounded-3xl p-4 border-4 border-yellowgame flex flex-col gap-2">
+              <div class="flex justify-between text-sm font-black"><span>${priceState.team2}</span><span>تخمينك: ${priceState.guess2 !== null ? priceState.guess2.toFixed(2) : '—'}</span></div>
+              <div class="bg-darkbg text-white rounded-2xl px-4 py-2 flex justify-between font-black"><span>الفرق: ${r2.diff !== null ? r2.diff.toFixed(2) + ' ريال' : 'انتهى الوقت'}</span><span class="bg-yellowgame text-darkbg px-2.5 rounded-full text-xs">${r2.pts} نقاط</span></div>
+            </div>
+          ` : ''}
+          <button onclick="${isLast ? 'renderPriceSummary()' : 'priceState.roundIdx++;priceStartTurn(1);'}" class="btn-pop w-full bg-pricegame text-darkbg font-black text-lg py-4 rounded-3xl border-4 border-white">${isLast ? 'عرض نتيجة المباراة 🏆' : 'المنتج التالي ←'}</button>
+        </div>
+      `;
+    }
+    function renderPriceSummary() {
+      const bonus1 = priceState.wins1 === 5 ? 3 : 0;
+      const bonus2 = priceState.mode === 'teams' && priceState.wins2 === 5 ? 3 : 0;
+      if (bonus1) { priceState.matchScore1 += 3; priceState.total1 += 3; }
+      if (bonus2) { priceState.matchScore2 += 3; priceState.total2 += 3; }
+      SFX.win();
+      document.getElementById('content').innerHTML = `
+        <div class="screen flex flex-col gap-4">
+          <div class="bg-pricedark text-white border-4 border-white rounded-3xl p-6 text-center">
+            <div class="text-5xl mb-2">🏆</div>
+            <h2 class="text-2xl font-black">ملخص مباراة السعر الصح</h2>
+            <div class="grid ${priceState.mode === 'teams' ? 'grid-cols-2' : 'grid-cols-1'} gap-3 mt-4">
+              <div class="bg-darkbg/60 rounded-2xl p-3 border border-white/20">
+                <div class="text-xs font-bold">${priceState.team1}</div>
+                <div class="text-3xl font-black text-yellowgame">${priceState.matchScore1}</div>
+                <div class="text-[11px] font-bold mt-1">${priceState.wins1}/5 جولات ${bonus1 ? '(+3 بونص!)' : ''}</div>
+              </div>
+              ${priceState.mode === 'teams' ? `
+                <div class="bg-darkbg/60 rounded-2xl p-3 border border-white/20">
+                  <div class="text-xs font-bold">${priceState.team2}</div>
+                  <div class="text-3xl font-black text-yellowgame">${priceState.matchScore2}</div>
+                  <div class="text-[11px] font-bold mt-1">${priceState.wins2}/5 جولات ${bonus2 ? '(+3 بونص!)' : ''}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+          <button onclick="priceBeginMatch()" class="btn-pop w-full bg-pricegame text-darkbg font-black py-4 rounded-3xl border-4 border-white">جولة جديدة ↻</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ONLINE MAFIA (each player on own phone, via Firebase)
+    // =========================================================================
+    const OM = { code: null, uid: null, data: null, resolving: '', isHost: false, show: false };
+
+    function omName(u) { const p = ((OM.data && OM.data.players) || []).find(x => x.uid === u); return p ? p.name : '؟'; }
+    function omWinner(alive, R) {
+      const m = alive.filter(u => R[u] === 'مافيا').length;
+      if (m === 0) return 'المواطنون';
+      if (m >= alive.length - m) return 'المافيا';
+      return null;
+    }
+    function omRoles(players) {
+      const mc = players.length >= 9 ? 2 : 1;
+      const ids = shuffle(players.map(p => p.uid)); const roles = {};
+      ids.forEach((id, i) => { roles[id] = i < mc ? 'مافيا' : i === mc ? 'دكتور' : i === mc + 1 ? 'محقق' : 'مواطن'; });
+      return roles;
+    }
+    async function hostStartOnlineMafia() {
+      const players = lobbyState.players || [];
+      if (players.length < 5) return showToast('تحتاج 5 لاعبين على الأقل! الحالي: ' + players.length);
+      const mf = { phase: 'night', round: 1, alive: players.map(p => p.uid), roles: omRoles(players), msg: 'بدأت الليلة الأولى 🌙', winner: null, inv: null };
+      clearLobbyListener();
+      try { await window.FB_HUB.startMafia(lobbyState.code, mf); } catch (e) { return showToast('تعذر بدء اللعبة، تأكد من الاتصال'); }
+      startOnlineMafia(lobbyState.code, true);
+    }
+    function startOnlineMafia(code, isHost) {
+      setHeader(true, 'المافيا أونلاين'); updateNav('game');
+      OM.code = code; OM.uid = window.FB_HUB.getUid(); OM.isHost = isHost; OM.data = null; OM.resolving = ''; OM.show = false;
+      document.getElementById('content').innerHTML = '<div class="screen text-center py-10 font-black">⏳ جاري التحميل...</div>';
+      clearLobbyListener();
+      lobbyState.unsub = window.FB_HUB.listenRoom(code, d => { OM.data = d; if (OM.isHost) omHostResolve(); omRender(); });
+    }
+    function omWrite(mf) {
+      window.FB_HUB.setMf(OM.code, mf).catch(() => { OM.resolving = ''; showToast('تعذر الحفظ، يعاد المحاولة'); });
+    }
+    function omHostResolve() {
+      const d = OM.data, mf = d && d.mf; if (!mf || mf.phase === 'end') return;
+      const acts = d.acts || {}, key = mf.phase + mf.round; if (OM.resolving === key) return;
+      const alive = mf.alive, R = mf.roles, r = mf.round;
+      if (mf.phase === 'night') {
+        const need = alive.filter(u => R[u] !== 'مواطن');
+        if (!need.every(u => acts['n' + r + '_' + u] !== undefined)) return;
+        OM.resolving = key;
+        const votes = {};
+        alive.filter(u => R[u] === 'مافيا').forEach(u => { const t = acts['n' + r + '_' + u]; votes[t] = (votes[t] || 0) + 1; });
+        const kill = Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+        const doc = alive.find(u => R[u] === 'دكتور'), saved = doc ? acts['n' + r + '_' + doc] : null;
+        const det = alive.find(u => R[u] === 'محقق'), dt = det ? acts['n' + r + '_' + det] : null;
+        let newAlive = [...alive], msg = 'نجا الجميع الليلة! 🛡️';
+        if (kill && kill !== saved) { newAlive = alive.filter(u => u !== kill); msg = 'خرج ' + omName(kill) + ' الليلة 💀 (' + R[kill] + ')'; }
+        const inv = det ? { round: r, by: det, target: dt, res: R[dt] === 'مافيا' } : null;
+        const w = omWinner(newAlive, R);
+        omWrite({ ...mf, alive: newAlive, phase: w ? 'end' : 'day', msg, inv, winner: w });
+      } else if (mf.phase === 'day') {
+        if (!alive.every(u => acts['v' + r + '_' + u] !== undefined)) return;
+        OM.resolving = key;
+        const c = {};
+        alive.forEach(u => { const t = acts['v' + r + '_' + u]; if (t && t !== 'none') c[t] = (c[t] || 0) + 1; });
+        const sorted = Object.keys(c).sort((a, b) => c[b] - c[a]);
+        let newAlive = [...alive], msg = 'تعادلت الأصوات، ما انطرد أحد.';
+        if (sorted.length && (sorted.length === 1 || c[sorted[0]] > c[sorted[1]])) {
+          const out = sorted[0]; newAlive = alive.filter(u => u !== out); msg = 'تم طرد ' + omName(out) + ' (' + R[out] + ')';
+        }
+        const w = omWinner(newAlive, R);
+        omWrite({ ...mf, alive: newAlive, phase: w ? 'end' : 'night', round: r + 1, msg, winner: w, inv: mf.inv });
+      }
+    }
+    function omAct(kind, target) {
+      const mf = OM.data.mf; SFX.pop();
+      window.FB_HUB.act(OM.code, kind + mf.round + '_' + OM.uid, target).catch(() => showToast('تعذر الإرسال'));
+    }
+    function omRender() {
+      const d = OM.data; if (!d || !d.mf) return;
+      const mf = d.mf, me = OM.uid, R = mf.roles, role = R[me] || '—', alive = mf.alive.includes(me), acts = d.acts || {}, r = mf.round;
+      const bg = role === 'مافيا' ? 'bg-red-600' : role === 'دكتور' ? 'bg-emerald-600' : role === 'محقق' ? 'bg-blue-600' : 'bg-mafiagame';
+      const chip = `<button onclick="OM.show=!OM.show;omRender()" class="btn-pop w-full ${bg} text-white border-2 border-white rounded-2xl py-2.5 font-black text-sm">${OM.show ? 'دورك: ' + role + (alive ? '' : ' (خرجت من اللعبة)') : '👁️ اضغط لإظهار دورك (الشاشة سرية)'}</button>`;
+      const btns = (list, kind, cls) => `<div class="grid grid-cols-2 gap-2.5">${list.map(u => `<button onclick="omAct('${kind}','${u}')" class="btn-pop bg-carddark border-2 ${cls} py-4 rounded-2xl font-black">${omName(u)}</button>`).join('')}</div>`;
+      let body = '';
+      if (mf.phase === 'end') {
+        body = `<div class="bg-emerald-600 text-white border-4 border-white rounded-3xl p-6 text-center"><h2 class="text-3xl font-black">فاز ${mf.winner}! 🏆</h2><p class="font-bold mt-2">${mf.msg}</p></div>
+          <div class="bg-carddark border-2 border-white/10 rounded-3xl p-4 flex flex-col gap-1.5">${(d.players || []).map(p => `<div class="flex justify-between text-sm font-bold"><span>${p.name}</span><span class="text-yellowgame">${R[p.uid] || ''}</span></div>`).join('')}</div>
+          <button onclick="goHome()" class="btn-pop w-full bg-white text-darkbg font-black py-4 rounded-3xl">الرئيسية</button>`;
+      } else if (mf.phase === 'night') {
+        const done = acts['n' + r + '_' + me] !== undefined;
+        let inner;
+        if (!alive) inner = '<p class="font-bold text-white/70">أنت خارج اللعبة، تابع بصمت 👀</p>';
+        else if (role === 'مواطن') inner = '<p class="font-bold text-white/80">نام وانتظر الصباح...</p>';
+        else if (done) inner = '<p class="font-bold text-emerald-300">✓ تم اختيارك، بانتظار الباقين...</p>';
+        else if (role === 'مافيا') inner = '<p class="text-sm font-bold mb-3">اختر الضحية:</p>' + btns(mf.alive.filter(u => R[u] !== 'مافيا'), 'n', 'border-red-400/50');
+        else if (role === 'دكتور') inner = '<p class="text-sm font-bold mb-3">اختر من تحميه:</p>' + btns(mf.alive, 'n', 'border-emerald-400/50');
+        else inner = '<p class="text-sm font-bold mb-3">تحقق من لاعب:</p>' + btns(mf.alive.filter(u => u !== me), 'n', 'border-blue-400/50');
+        body = `<div class="bg-mafiagame border-4 border-white/20 rounded-3xl p-5 text-center"><h2 class="text-2xl font-black mb-2">🌙 الليلة ${r}</h2>${inner}</div>`;
+      } else {
+        const voted = acts['v' + r + '_' + me] !== undefined, cnt = mf.alive.filter(u => acts['v' + r + '_' + u] !== undefined).length;
+        const inv = mf.inv && mf.inv.by === me && mf.inv.round === r - 0 ? `<div class="bg-blue-600/30 border-2 border-blue-400 rounded-2xl p-3 font-black mt-3">🔍 ${omName(mf.inv.target)}: ${mf.inv.res ? 'مافيا!' : 'بريء'}</div>` : '';
+        let vote;
+        if (!alive) vote = '<p class="font-bold text-white/70">أنت خارج اللعبة 👀</p>';
+        else if (voted) vote = '<p class="font-bold text-emerald-300">✓ تم تصويتك</p>';
+        else vote = '<p class="text-sm font-bold mb-3">صوّت لطرد لاعب:</p>' + btns(mf.alive.filter(u => u !== me), 'v', 'border-white/20') + `<button onclick="omAct('v','none')" class="btn-pop w-full mt-2.5 bg-white/10 text-white font-bold py-3 rounded-2xl text-sm">تخطي التصويت</button>`;
+        body = `<div class="bg-yellowgame text-darkbg border-4 border-white rounded-3xl p-5 text-center"><h2 class="text-2xl font-black">☀️ الصباح</h2><p class="font-bold mt-1">${mf.msg}</p></div>
+          <div class="bg-carddark border-2 border-white/10 rounded-3xl p-4 text-center">${inv}${vote}<p class="text-xs font-bold text-white/50 mt-3">صوّت ${cnt} من ${mf.alive.length}</p></div>`;
+      }
+      document.getElementById('content').innerHTML = `<div class="screen flex flex-col gap-3.5">${chip}${body}<div class="text-xs font-bold text-white/50 text-center">الأحياء: ${mf.alive.map(omName).join('، ')}</div></div>`;
+    }
+
+    // Boot App
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      const roomCode = params.get('room');
+      const gameId = params.get('game');
+      if (roomCode && gameId && GAME_META[gameId]) {
+        renderGuestJoinScreen(roomCode.toUpperCase(), gameId);
+      } else {
+        renderHome();
+      }
+    };
+  </script>
+</body>
+</html>
